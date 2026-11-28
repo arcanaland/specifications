@@ -59,7 +59,6 @@
   - [9.1 Sources Do Not Merge](#91-sources-do-not-merge)
   - [9.2 Group Content](#92-group-content)
   - [9.3 Seating](#93-seating)
-  - [9.4 Whose Artwork (Informative)](#94-whose-artwork-informative)
 - [10. Extensibility](#10-extensibility)
 - [11. Conformance and Validation](#11-conformance-and-validation)
   - [11.1 Conforming Source](#111-conforming-source)
@@ -1011,20 +1010,6 @@ An application that knows how both patterns seat a card MAY present the source's
 This specification defines no table of seatings and no correspondence between patterns. Which pairs an application can re-seat between is its own knowledge, and where it has none, the SHOULD above is the whole of what it does.
 
 Where either document declares no pattern there is no finding. **Where both declare the same pattern, the application holds two assertions that agree, not a verification**: either may be false, nothing in either specification can tell, and a matching pair SHOULD NOT be presented to a user as a guarantee that the two documents mean the same card.
-
-### 9.4 Whose Artwork (Informative)
-
-An application showing deck **D** at canonical ID **X** can sort the [artwork entries](#55-artwork) at X, and the symbols that name an artwork key, by comparing each binding's target with D:
-
-| The binding's target is | An application can say the entry is about |
-| --- | --- |
-| D's own `identifier` | this artwork |
-| the `pattern` D declares | this pattern's artwork, which this deck may draw differently |
-| anything else | another deck's or tradition's artwork, named by the binding's `title` |
-
-This is how one source can carry text about two traditions' artwork and still have each join the decks it describes. A book of Rider-Waite-Smith meanings with a paragraph on each card's Marseille image stays one file, and opened beside a Marseille deck its Marseille entries move from the third row to the second. Where the source's seating differs from the deck's, an entry reaches the second row only through [§9.3](#93-seating)'s re-seating.
-
-Matching a target in the second row is two assertions agreeing, as §9.3 says of patterns, and not a guarantee that the deck draws what the entry describes.
 
 ## 10. Extensibility
 
