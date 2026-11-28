@@ -3,7 +3,7 @@
 **Author**
 - Adam Fidel <adam@arcana.land>
 
-**Publication Date**: 2026-10-25, **Version**: 2.0 (RC 1)
+**Publication Date**: 2026-10-25, **Version**: 2.0 (RC 2)
 
 ## Table of Contents
 
@@ -1592,7 +1592,7 @@ Entries of `palette_snapped` are positional. That is, entry *i* is the snapped v
 
 Every producer MUST compute the snap of an sRGB hex triplet as follows:
 
-1. **Candidates.** CSS Color 4 gives 148 names to 139 colors. Where two names share one value, only the name that sorts first by Unicode code point is a candidate, leaving 139. The nine names that are not candidates are `cyan`, `darkgrey`, `darkslategrey`, `dimgrey`, `grey`, `lightgrey`, `lightslategrey`, `magenta` and `slategrey`.
+1. **Candidates.** CSS Color 4 gives 148 names to 139 colors. Where two names share one value, only the name that sorts first by Unicode code point is a candidate. The nine names that are not candidates are `cyan`, `darkgrey`, `darkslategrey`, `dimgrey`, `grey`, `lightgrey`, `lightslategrey`, `magenta` and `slategrey`.
 2. **Conversion.** The triplet and every candidate's value are converted to Oklab. Each channel $`v`$, an integer from 0 to 255, becomes $`c = v / 255`$ and is linearized by the sRGB transfer function:
 
    - $`c_{\text{lin}} = c / 12.92`$ where $`c \le 0.04045`$, and
@@ -1611,14 +1611,12 @@ l = 0.4122214708 r + 0.5363325363 g + 0.0514459929 b
 m = 0.2119034982 r + 0.6806995451 g + 0.1073969566 b
 s = 0.0883024619 r + 0.2817188376 g + 0.6299787005 b
 
-L = 0.2104542553 l' + 0.7936177850 m' - 0.0040720468 s'
-a = 1.9779984951 l' - 2.4285922050 m' + 0.4505937099 s'
-b = 0.0259040371 l' + 0.7827717662 m' - 0.8086757660 s'
-
-where l' = ∛l, m' = ∛m, s' = ∛s
+L = 0.2104542553 ∛l + 0.7936177850 ∛m - 0.0040720468 ∛s
+a = 1.9779984951 ∛l - 2.4285922050 ∛m + 0.4505937099 ∛s
+b = 0.0259040371 ∛l + 0.7827717662 ∛m - 0.8086757660 ∛s
 ```
 
-For example, `#2b4a6f` snaps to `darkslategray` at $`\Delta E_{\text{OK}}`$ 0.062, ahead of `darkslateblue` at 0.075, and `#808080` snaps to `gray` and never to `grey`.
+For example, `#2b4a6f` snaps to `darkslategray` at $`\Delta E_{\text{OK}}`$ 0.062, ahead of `darkslateblue` at 0.075, and `#808080` snaps to `gray` (never `grey`).
 
 ### 6.9 Surrogate Decks
 
