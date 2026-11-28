@@ -1,8 +1,9 @@
+# Arcana Land Tarot Esoterica Specification
 
+**Author**
+- Adam Fidel <adam@arcana.land>
 
-> Maintained By: [Arcana Land](https://github.com/arcanaland)
->
-> Version: 1.0 (draft)
+**Version**: 1.0 (draft)
 
 ## Table of Contents
 
@@ -79,7 +80,7 @@
 
 ### 1.1 Scope and Design Goals
 
-This specification defines a standard format for tarot esoterica, which we define to mean the symbolism, meanings, correspondences and other such passages related to the practice of tarot. It is distinct from the [Tarot Deck Specification](#15-references), which covers soley a deck's visual presentation elements, namely its images, marks and inscriptions printed on the cards.
+This specification defines a standard format for tarot esoterica, which we define to mean commentaries, symbolism, meanings, correspondences and other such passages related to the practice of tarot. It is distinct from the [Tarot Deck Specification](#15-references), which covers soley a deck's visual presentation elements.
 
 The format is designed to:
 
@@ -90,7 +91,7 @@ The format is designed to:
 **Non-goals.** This specification does not define:
 
 - **Readings.** Shuffling, randomness, reversal probability, significator selection and other such processes common for tarot readings are outside this specification. An application may perform these things, but nothing in this format describes them.
-- **Spread geometry.** A spread's layout and positions are scoped to its own future [Tarot Spread Specification](#15-references).
+- **Spread geometry.** A spread's layout and positions are scoped to its own [Tarot Spread Specification](#15-references).
 - **Discovery and installation.** How a source arrives on a system is outside this specification, which describes only where an application looks for one ([§2.2](#22-the-esoterica-library)).
 
 ### 1.2 Document Conventions
@@ -182,13 +183,13 @@ See [LICENSING.md](https://github.com/arcanaland/specifications/blob/main/LICENS
 
 ## 2. Sources
 
-### 2.1 One Source, One File
+### 2.1 Sources and Files
 
 A **source** is a work, a body of practice, or any other single origin of esoteric content carrying one attribution and one license. One source is one file.
 
-A book is one kind of source. A chapter, an article, a web page, an unpublished manuscript and a tradition with no single work behind it are all sources, and [§4.1.1](#411-source-type) names them. What makes something a source is that one `[meta]` table can describe it: this text, under these terms, credited this way.
+A book is one kind of source. A chapter, an article, a web page, an unpublished manuscript and a tradition with no single work behind it are all sources.
 
-A source is not scoped to a specific deck. A source MAY say what it is written about, one deck included, with an [`about` relation](#415-relations). That is a statement of the source's subject, not of its scope: nothing in it says the source applies to that deck alone, and an application that chooses to present such a source only alongside that deck is exercising a preference ([§9.1](#91-sources-do-not-merge)), not obeying the source.
+A source is not scoped to a specific deck. A source MAY say what it is written about, one deck included, with an [`about` relation](#415-relations). That is a statement of the source's subject, not of its scope: nothing in it says the source applies to that deck alone, and an application that chooses to present such a source only alongside that deck is exercising a preference ([§9.1](#91-sources-do-not-merge)).
 
 ### 2.2 The Esoterica Library
 
@@ -224,7 +225,7 @@ Cards are named by the canonical IDs of the deck specification. Sources, and the
 
 ### 3.1 Source Identity
 
-Every source declares a **qualified identifier** in `[meta].identifier`, as defined by the deck specification §3.3: a realm and a slash-separated object path, with the first path segment naming an entity kind.
+Every source declares a **qualified identifier** in `[meta].identifier`, as defined by the deck specification: a realm and a slash-separated object path, with the first path segment naming an entity kind.
 
 An esoterica document's type segment MUST be `esoterica`.
 
@@ -234,7 +235,7 @@ id.example.shelf/esoterica/references/books/tarot-for-change
 org.example/esoterica/golden-dawn-correspondences
 ```
 
-The realm is controlled by whoever mints the identifier, which for a source document is its author. A realm asserts control of a **name**, not authorship of the **work** it names: an author transcribing someone else's book mints the identifier under their own realm and says who wrote the book in [`author`](#41-meta) and what the terms are in [`license`](#81-license-expressions) and [`rights_status`](#82-rights-status). An author MAY delegate a subdomain to separate what they wrote from what they transcribed, as in `id.example.shelf/esoterica/some-published-book`.
+The realm is controlled by whoever mints the identifier. A realm asserts control of a **name**, not authorship of the **work** it names: an author transcribing someone else's book mints the identifier under their own realm and says who wrote the book in [`author`](#41-meta) and what the terms are in [`license`](#81-license-expressions) and [`rights_status`](#82-rights-status). An author MAY delegate a subdomain to separate what they wrote from what they transcribed, as in `id.example.shelf/esoterica/some-published-book`.
 
 A source's `identifier` MUST NOT carry a fragment.
 
@@ -244,7 +245,7 @@ An identifier names the source across all of its versions. An author who revises
 
 ### 3.2 Card References
 
-A card is addressed by its canonical ID, exactly as the deck specification §3.1 defines it, including custom cards and [extended major arcana](https://github.com/arcanaland/specifications/blob/main/DECK.md#13-terminology):
+A card is addressed by its canonical ID, exactly as the deck specification defines it, including custom cards and [extended major arcana](https://github.com/arcanaland/specifications/blob/main/DECK.md#13-terminology):
 
 ```
 major_arcana.00
@@ -267,11 +268,7 @@ A **group** is any named set of cards. A source addresses one of three kinds:
 
 The third kind is how a source attaches meaning to something no card grouping names — above all a **position in a published spread**, addressed by the fragment of that spread's qualified identifier. The Spread Specification owns what a spread document contains; this specification owns only the attachment.
 
-**A key directly under `group` that contains a `/` is a qualified identifier and is atomic. Any other key is a builtin family name.** The discriminator is the slash rather than TOML quoting, because quoting does not survive parsing: a TOML reader yields the plain string `land.arcana/spread/celtic-cross#challenge` as one key whether or not the author wrote quotation marks, so a rule stated in terms of quotation marks could not be checked against a parsed document. A qualified identifier always contains at least one `/` and a builtin family name never does, so the two sets are disjoint by construction.
-
-Nothing in this specification resolves a qualified identifier. There is no registry, no index and no fetch. A source that names a spread position an application has never heard of is conforming, and the application ignores that target.
-
-One imprecision is accepted rather than hidden: a spread position is a slot cards are laid into rather than a set of cards, so `group` is not literally accurate for it. No single word covers a builtin family, an author-defined group and a spread position, and this specification prefers one keyword with a stated edge over three keywords.
+**A key directly under `group` that contains a `/` is a qualified identifier and is atomic. Any other key is a builtin family name.** The discriminator is the slash rather than TOML quoting.
 
 ### 3.4 Grammar
 
