@@ -210,10 +210,25 @@ ESOTERICA_CASES = [
     ("slot", "symbols", ACCEPT),
     ("slot", "correspondences", ACCEPT),
     ("slot", "cards", ACCEPT),
+    ("slot", "artwork", ACCEPT),
     ("slot", "Passages", REJECT),
-    ("slot", "symbol", REJECT),
-    ("slot", "labels", REJECT),
     ("slot", "", REJECT),
+    ("slot", "light-side", REJECT),
+    ("slot", "advice.work", REJECT),                       # one segment only
+
+    # the set of slots is open (§4.3): an undefined one parses and is ignored
+    ("slot", "symbol", ACCEPT),
+    ("slot", "labels", ACCEPT),
+    ("slot", "x_notes", ACCEPT),
+
+    ("defined-slot", "passages", ACCEPT),
+    ("defined-slot", "symbols", ACCEPT),
+    ("defined-slot", "artwork", ACCEPT),
+    ("defined-slot", "correspondences", ACCEPT),
+    ("defined-slot", "cards", ACCEPT),
+    ("defined-slot", "symbol", REJECT),
+    ("defined-slot", "labels", REJECT),
+    ("defined-slot", "artworks", REJECT),
 
     # ---- entry keys ----------------------------------------------------
     ("entry-key", "text", ACCEPT),
@@ -238,6 +253,15 @@ ESOTERICA_CASES = [
     ("symbol-key", "The_Jester", REJECT),
     ("symbol-key", "whats-behind-the-curtain", REJECT),
     ("symbol-key", "", REJECT),
+
+    # ---- artwork keys --------------------------------------------------
+    ("artwork-key", "marseille", ACCEPT),
+    ("artwork-key", "rws", ACCEPT),
+    ("artwork-key", "artwork", ACCEPT),                    # slot keywords are fine
+    ("artwork-key", "rws.marseille", REJECT),              # one segment only
+    ("artwork-key", "Marseille", REJECT),
+    ("artwork-key", "tarot-de-marseille", REJECT),
+    ("artwork-key", "", REJECT),
 ]
 
 DOCS = [
