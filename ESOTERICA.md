@@ -1,8 +1,9 @@
+# Arcana Land Tarot Esoterica Specification
 
+**Author**
+- Adam Fidel <adam@arcana.land>
 
-> Maintained By: [Arcana Land](https://github.com/arcanaland)
->
-> Version: 1.0 (draft)
+**Version**: 1.0 (draft)
 
 ## Table of Contents
 
@@ -14,7 +15,7 @@
   - [1.5 References](#15-references)
   - [1.6 Licensing of This Specification (Informative)](#16-licensing-of-this-specification-informative)
 - [2. Sources](#2-sources)
-  - [2.1 One Source, One File](#21-one-source-one-file)
+  - [2.1 One Source, One File](#21-sources-and-files)
   - [2.2 The Esoterica Library](#22-the-esoterica-library)
     - [2.2.1 Scanning](#221-scanning)
     - [2.2.2 Shadowing](#222-shadowing)
@@ -42,6 +43,7 @@
   - [5.2 The Passage Registry](#52-the-passage-registry)
   - [5.3 Divinatory Passages](#53-divinatory-passages)
   - [5.4 Symbols](#54-symbols)
+  - [5.5 Artwork](#55-artwork)
 - [6. Correspondences](#6-correspondences)
   - [6.1 Correspondence Values](#61-correspondence-values)
   - [6.2 The Correspondence Registry](#62-the-correspondence-registry)
@@ -79,7 +81,7 @@
 
 ### 1.1 Scope and Design Goals
 
-This specification defines a standard format for tarot esoterica, which we define to mean the symbolism, meanings, correspondences and other such passages related to the practice of tarot. It is distinct from the [Tarot Deck Specification](#15-references), which covers soley a deck's visual presentation elements, namely its images, marks and inscriptions printed on the cards.
+This specification defines a standard format for tarot esoterica, which we define to mean commentaries, symbolism, meanings, correspondences and other such passages related to the practice of tarot. It is distinct from the [Tarot Deck Specification](#15-references), which covers soley a deck's visual presentation elements.
 
 The format is designed to:
 
@@ -90,7 +92,7 @@ The format is designed to:
 **Non-goals.** This specification does not define:
 
 - **Readings.** Shuffling, randomness, reversal probability, significator selection and other such processes common for tarot readings are outside this specification. An application may perform these things, but nothing in this format describes them.
-- **Spread geometry.** A spread's layout and positions are scoped to its own future [Tarot Spread Specification](#15-references).
+- **Spread geometry.** A spread's layout and positions are scoped to its own [Tarot Spread Specification](#15-references).
 - **Discovery and installation.** How a source arrives on a system is outside this specification, which describes only where an application looks for one ([§2.2](#22-the-esoterica-library)).
 
 ### 1.2 Document Conventions
@@ -107,6 +109,7 @@ An author is whoever assembled the document. They may be the writer of the text 
 
 | Term | Meaning |
 | --- | --- |
+| **artwork** | Any image within a deck as defined by the [deck specification](#15-references), or the images that the decks realizing one pattern share. |
 | **author** | Whoever assembled a source document. Not necessarily the writer of the text in it ([§1.2](#12-document-conventions)). |
 | **builtin family** | One of the six reserved names under `group` that names a family of card groups: `all`, `arcana`, `classes`, `suits`, `ranks` and `custom` ([§4.4](#44-builtin-groups)). |
 | **canonical ID** | The identifier by which a card is uniquely addressed, defined by the [deck specification](#15-references) §3.1: `major_arcana.<key>` or `minor_arcana.<suit>.<rank>`. |
@@ -118,9 +121,9 @@ An author is whoever assembled the document. They may be the writer of the text 
 | **passage** | Text a source attaches to a target for a reader to read ([§5](#5-passages)). |
 | **pip** | A minor arcanum whose rank is `ace` through `ten`. |
 | **qualified identifier** | An identifier naming an Arcana Land entity unambiguously across authors, defined by the [deck specification](#15-references) §3.3. |
-| **slot** | One of `passages`, `symbols`, `correspondences` and `cards`: the segment directly beneath a target that says which kind of content follows ([§4.3](#43-slots)). |
-| **symbol** | An element of a card's imagery that a source discusses, carried as a table with a `text` and an optional `label` ([§5.4](#54-symbols)). |
-| **source** | A work, a body of practice, or any other single origin of esoteric content carrying one attribution and one license. One source is one file ([§2.1](#21-one-source-one-file)). |
+| **slot** | The segment directly beneath a target, which says which kind of content follows. This version defines five: `passages`, `symbols`, `artwork`, `correspondences` and `cards` ([§4.3](#43-slots)). |
+| **symbol** | An element of a card's artwork that a source discusses, carried as a table with a `text` and an optional `label` ([§5.4](#54-symbols)). |
+| **source** | A work, a body of practice, or any other single origin of esoteric content carrying one attribution and one license. One source is one file ([§2.1](#21-sources-and-files)). |
 | **source library** | An ordered list of **library roots**, each a directory searched for source documents ([§2.2](#22-the-esoterica-library)). |
 | **target** | The thing a source is talking about: a card or a group. Targets are the first-class noun of this specification ([§4.2](#42-targets)). |
 
@@ -182,13 +185,13 @@ See [LICENSING.md](https://github.com/arcanaland/specifications/blob/main/LICENS
 
 ## 2. Sources
 
-### 2.1 One Source, One File
+### 2.1 Sources and Files
 
 A **source** is a work, a body of practice, or any other single origin of esoteric content carrying one attribution and one license. One source is one file.
 
-A book is one kind of source. A chapter, an article, a web page, an unpublished manuscript and a tradition with no single work behind it are all sources, and [§4.1.1](#411-source-type) names them. What makes something a source is that one `[meta]` table can describe it: this text, under these terms, credited this way.
+A book is one kind of source. A chapter, an article, a web page, an unpublished manuscript and a tradition with no single work behind it are all sources.
 
-A source is not scoped to a specific deck. A source MAY say what it is written about, one deck included, with an [`about` relation](#415-relations). That is a statement of the source's subject, not of its scope: nothing in it says the source applies to that deck alone, and an application that chooses to present such a source only alongside that deck is exercising a preference ([§9.1](#91-sources-do-not-merge)), not obeying the source.
+A source is not scoped to a specific deck. A source MAY say what it is written about, one deck included, with an [`about` relation](#415-relations). That is a statement of the source's subject, not of its scope: nothing in it says the source applies to that deck alone, and an application that chooses to present such a source only alongside that deck is exercising a preference ([§9.1](#91-sources-do-not-merge)).
 
 ### 2.2 The Esoterica Library
 
@@ -224,7 +227,7 @@ Cards are named by the canonical IDs of the deck specification. Sources, and the
 
 ### 3.1 Source Identity
 
-Every source declares a **qualified identifier** in `[meta].identifier`, as defined by the deck specification §3.3: a realm and a slash-separated object path, with the first path segment naming an entity kind.
+Every source declares a **qualified identifier** in `[meta].identifier`, as defined by the deck specification: a realm and a slash-separated object path, with the first path segment naming an entity kind.
 
 An esoterica document's type segment MUST be `esoterica`.
 
@@ -234,7 +237,7 @@ id.example.shelf/esoterica/references/books/tarot-for-change
 org.example/esoterica/golden-dawn-correspondences
 ```
 
-The realm is controlled by whoever mints the identifier, which for a source document is its author. A realm asserts control of a **name**, not authorship of the **work** it names: an author transcribing someone else's book mints the identifier under their own realm and says who wrote the book in [`author`](#41-meta) and what the terms are in [`license`](#81-license-expressions) and [`rights_status`](#82-rights-status). An author MAY delegate a subdomain to separate what they wrote from what they transcribed, as in `id.example.shelf/esoterica/some-published-book`.
+The realm is controlled by whoever mints the identifier. A realm asserts control of a **name**, not authorship of the **work** it names: an author transcribing someone else's book mints the identifier under their own realm and says who wrote the book in [`author`](#41-meta) and what the terms are in [`license`](#81-license-expressions) and [`rights_status`](#82-rights-status). An author MAY delegate a subdomain to separate what they wrote from what they transcribed, as in `id.example.shelf/esoterica/some-published-book`.
 
 A source's `identifier` MUST NOT carry a fragment.
 
@@ -244,7 +247,7 @@ An identifier names the source across all of its versions. An author who revises
 
 ### 3.2 Card References
 
-A card is addressed by its canonical ID, exactly as the deck specification §3.1 defines it, including custom cards and [extended major arcana](https://github.com/arcanaland/specifications/blob/main/DECK.md#13-terminology):
+A card is addressed by its canonical ID, exactly as the deck specification defines it, including custom cards and [extended major arcana](https://github.com/arcanaland/specifications/blob/main/DECK.md#13-terminology):
 
 ```
 major_arcana.00
@@ -255,7 +258,7 @@ minor_arcana.stars.ace
 
 A canonical ID denotes a **slot** rather than a particular card of tradition. `major_arcana.08` is the major arcanum numbered eight, which is Strength in a Waite-Smith-descended deck and Justice in a Marseille-descended one. A source that writes text under `major_arcana.08` has committed to one of the two, and says which with a [`pattern` relation](#415-relations), naming the pattern whose [seating](https://github.com/arcanaland/specifications/blob/main/DECK.md#13-terminology) its canonical IDs assume. An author writing for one tradition SHOULD declare one. What an application does when a source and a deck declare different patterns is [§9.3](#93-seating).
 
-**A card reference in a source document MUST NOT carry a variant suffix.** Card variants are alternative artwork for the same card and denote the same meaning, so deck specification §3.1.2 requires consumers of interpretive data to discard the suffix. There is nothing for a source to attach to a variant that it would not attach to the card.
+**A card reference in a source document MUST NOT carry a variant suffix.** Card variants are alternative artwork for the same card and denote the same meaning, so deck specification §3.1.2 requires consumers of interpretive data to discard the suffix. Nothing a source says about a card's meaning changes with its variant. A variant is a different artwork, though, and a source discussing [artwork](#55-artwork) could have something to say about one. No source does yet, and this version provides no way to address one.
 
 ### 3.3 Group Identifiers
 
@@ -267,11 +270,7 @@ A **group** is any named set of cards. A source addresses one of three kinds:
 
 The third kind is how a source attaches meaning to something no card grouping names — above all a **position in a published spread**, addressed by the fragment of that spread's qualified identifier. The Spread Specification owns what a spread document contains; this specification owns only the attachment.
 
-**A key directly under `group` that contains a `/` is a qualified identifier and is atomic. Any other key is a builtin family name.** The discriminator is the slash rather than TOML quoting, because quoting does not survive parsing: a TOML reader yields the plain string `land.arcana/spread/celtic-cross#challenge` as one key whether or not the author wrote quotation marks, so a rule stated in terms of quotation marks could not be checked against a parsed document. A qualified identifier always contains at least one `/` and a builtin family name never does, so the two sets are disjoint by construction.
-
-Nothing in this specification resolves a qualified identifier. There is no registry, no index and no fetch. A source that names a spread position an application has never heard of is conforming, and the application ignores that target.
-
-One imprecision is accepted rather than hidden: a spread position is a slot cards are laid into rather than a set of cards, so `group` is not literally accurate for it. No single word covers a builtin family, an author-defined group and a spread position, and this specification prefers one keyword with a stated edge over three keywords.
+**A key directly under `group` that contains a `/` is a qualified identifier and is atomic. Any other key is a builtin family name.** The discriminator is the slash rather than TOML quoting.
 
 ### 3.4 Grammar
 
@@ -301,22 +300,26 @@ group-name      = custom-name
 
 ; ---- Slots and entry keys ---------------------------------------------
 
-slot            = %s"passages" / %s"symbols" / %s"correspondences" / %s"cards"
+slot            = defined-slot / custom-name
+defined-slot    = %s"passages" / %s"symbols" / %s"artwork" /
+                  %s"correspondences" / %s"cards"
 
 entry-key       = key-part *( "." key-part )
 key-part        = custom-name
 
 symbol-key      = custom-name
+artwork-key     = custom-name
 ```
 
-A fully written passage or correspondence is a `target`, then a `.`, then a `slot`, then a `.`, then an `entry-key`. A symbol is a `target`, then `.symbols.`, then a `symbol-key`, which is one segment and never dotted; its fields are beneath it. The `cards` slot takes no `entry-key` ([§4.3](#43-slots)).
+A fully written passage or correspondence is a `target`, then a `.`, then a `slot`, then a `.`, then an `entry-key`. A symbol is a `target`, then `.symbols.`, then a `symbol-key`, which is one segment and never dotted; its fields are beneath it. An artwork entry is a `target`, then `.artwork.`, then an `artwork-key`, likewise one segment. The `cards` slot takes no `entry-key` ([§4.3](#43-slots)).
 
-Four constraints are not expressible in the grammar and are stated normatively:
+Five constraints are not expressible in the grammar and are stated normatively:
 
 - A `card-target`'s `canonical-id` and a `group-key`'s `qualified-id` are each written as a **single TOML key**, not as a key path ([§3.5](#35-identifiers-in-toml)). The dots inside them are part of the key's text.
 - A `card-target` MUST NOT carry a variant suffix ([§3.2](#32-card-references)), which is why it is `canonical-id` and not the deck specification's `card-ref`.
 - `family-member` admits any `suit-key` and any `rank-key`, including custom ones, but a group naming a suit or rank no deck defines names no cards ([§4.4.1](#441-group-membership)).
 - An `entry-key` outside this specification's registries is legal and MUST be preserved ([§5.1](#51-passage-keys-and-values)), but SHOULD be prefixed `x_`.
+- A `slot` that is not a `defined-slot` is legal and is ignored ([§4.3](#43-slots)). Every such name is reserved for a later version of this specification.
 
 ### 3.5 Identifiers in TOML
 
@@ -338,7 +341,7 @@ Writing a card target as one key is what fixes the slot's position structurally.
   -> {"card": {"major_arcana.passages": {"passages": { … }}}}
 ```
 
-A deck that mints a custom card named `passages` therefore reads correctly, and `passages`, `symbols`, `correspondences` and `cards` carry no privilege outside their fixed position. They are ordinary key names everywhere else, including as [entry keys](#43-slots).
+A deck that mints a custom card named `passages` therefore reads correctly, and `passages`, `symbols`, `artwork`, `correspondences` and `cards` carry no privilege outside their fixed position. They are ordinary key names everywhere else, including as [entry keys](#43-slots).
 
 The same discipline governs everywhere: **a rule may depend on the key structure that survives parsing, and never on the quotation marks that produced it.**
 
@@ -493,13 +496,14 @@ text = "The black-and-white pair is read as duality throughout."
 
 #### 4.1.5 Relations
 
-`[meta].related` contains this source's outbound references to items specified by the deck specification: the pattern its canonical IDs assume, and the decks or patterns it is written about. It has the shape of the [deck specification](#15-references)'s [§4.1.2](https://github.com/arcanaland/specifications/blob/main/DECK.md#412-relations), an array of tables, each saying what its target is:
+`[meta].related` contains this source's outbound references to items specified by the deck specification: the pattern its canonical IDs assume, the decks or patterns it is written about, and whose artwork its [artwork entries](#55-artwork) discuss. It has the shape of the [deck specification](#15-references)'s [§4.1.2](https://github.com/arcanaland/specifications/blob/main/DECK.md#412-relations), an array of tables, each saying what its target is:
 
 | Key | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `rel` | String | **Yes** | n/a | What the target is, from the registry below. MUST be a [custom name](https://github.com/arcanaland/specifications/blob/main/DECK.md#32-custom-names). |
 | `target` | String | **Yes** | n/a | The [qualified identifier](#13-terminology) of what this source is related to. |
 | `title` | String | No | none | A label, in the source's `default_language`. |
+| `key` | String | No | none | On an `about` row only: the artwork key that binds [artwork entries](#55-artwork) and [symbols](#54-symbols) to this row's target. A [custom name](https://github.com/arcanaland/specifications/blob/main/DECK.md#32-custom-names), unique among the source's `about` rows. |
 
 The registry:
 
@@ -537,9 +541,21 @@ Rules:
 - **`pattern` is a declaration, not a filter.** An application MUST NOT withhold a source's content from a deck because the two declare different patterns. What it does instead is [§9.3](#93-seating)'s business.
 - The claim is the author's and nothing checks it, as with [`redistribution`](#83-redistribution-and-derivation). A source that declares no pattern makes no claim and is exactly as conforming.
 
-**`about`** names a deck or a pattern this source is written about: the deck a guidebook was published with, or the pattern whose iconography a book describes. Its `target`'s type segment is `deck` or `pattern`, and a source MAY declare any number. It is a statement of the source's **subject** and not of its scope ([§2.1](#21-one-source-one-file)): it makes no claim about addressing, carries no merge semantics, and a source declaring it remains readable against every deck.
+**`about`** names a deck or a pattern this source is written about: the deck a guidebook was published with, or the pattern whose iconography a book describes. Its `target`'s type segment is `deck` or `pattern`, and a source MAY declare any number. It is a statement of the source's **subject** and not of its scope ([§2.1](#21-sources-and-files)): it makes no claim about addressing, carries no merge semantics, and a source declaring it remains readable against every deck.
 
-The two relations make different claims, and a source may need both. A deck can realize the Rider-Waite-Smith pattern, seating Strength at `08` and the High Priestess at `02`, and still draw a High Priestess with no pillars. Declaring `pattern` therefore says which card a source's `major_arcana.02` is; it does **not** say that the source's description of that card's picture, its [symbols](#54-symbols) above all, holds for a given deck's picture. Where the source is describing particular artwork, `about` says whose.
+**An `about` row carrying `key` scopes only what is bound to it.** It names whose artwork the source's entries under that key, and its symbols naming that key, discuss ([§5.5](#55-artwork)). It does not state the source's subject. A source that writes about one tradition's artwork in passing, as a book of Rider-Waite-Smith meanings with a paragraph on each card's Marseille image does, declares a keyed row for the Marseille pattern and states its own subject with an unkeyed row, as before:
+
+```toml
+related = [
+  { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" },
+  { rel = "about", target = "land.arcana/pattern/rider-waite-smith" },
+  { rel = "about", target = "land.arcana/pattern/tarot-de-marseille", key = "marseille", title = "The Marseille Image" },
+]
+```
+
+`key` is valid only for `about`. `pattern` says which card a canonical ID is and `about` says whose artwork is discussed, and binding artwork to a `pattern` row would merge the two claims this section keeps apart.
+
+The two relations make different claims, and a source may need both. A deck can realize the Rider-Waite-Smith pattern, seating Strength at `08` and the High Priestess at `02`, and still draw a High Priestess with no pillars. Declaring `pattern` therefore says which card a source's `major_arcana.02` is; it does **not** say that the source's description of that card's artwork, its [symbols](#54-symbols) above all, holds for a given deck's artwork. Where the source is describing particular artwork, `about` says whose.
 
 ### 4.2 Targets
 
@@ -577,50 +593,49 @@ The segment directly beneath a target is a **slot**.
 | Slot | Holds | Beneath it |
 | --- | --- | --- |
 | `passages` | Text for a reader to read ([§5](#5-passages)) | An [entry key](#13-terminology), which MAY be dotted |
-| `symbols` | Elements of a card's imagery the source discusses ([§5.4](#54-symbols)) | A symbol key, one segment, whose value is a table |
+| `symbols` | Elements of a card's artwork the source discusses ([§5.4](#54-symbols)) | A symbol key, one segment, whose value is a table |
+| `artwork` | What the source says about a card's artwork as a whole ([§5.5](#55-artwork)) | An artwork key, one segment, whose value is a table |
 | `correspondences` | Values drawn from a system outside this specification ([§6](#6-correspondences)) | An entry key, which MAY be dotted |
 | `cards` | The members of an author-defined group ([§4.5](#45-author-defined-groups)) | Nothing. Its value is an array |
 
 **A target occupies a fixed number of segments and the segment after it is the slot.** Under `card` the target is one segment. Under `group` it is one segment for `all` and for a qualified identifier, and two for a builtin family member. There is no lookahead, no greedy matching and no reserved vocabulary: the boundary is positional.
 
+**The set of slots is open.** A segment in the slot position that this version does not define is not an error: an application ignores the slot and everything beneath it, and a validator warns about it. A later minor version may define a slot.
+
 A slot key appearing anywhere other than that fixed position is an ordinary key. `advice.text` is a passage named `advice.text`, `[card."major_arcana.00".passages.cards]` is a passage named `cards`, and `[card."major_arcana.00".symbols.passages]` is a symbol named `passages`.
 
 ### 4.4 Builtin Groups
 
-Six names are reserved under `group`, permanently. They are not deprecated aliases for anything and no future version of this specification will remove them.
+Six names are reserved under `group`.
 
 | Family | Written | Names |
 | --- | --- | --- |
 | `all` | `group.all` | Every card |
 | `arcana` | `group.arcana.major`, `group.arcana.minor` | One of the two arcana |
-| `classes` | `group.classes.pip`, `group.classes.court` | The numbered minor arcana, or the courts |
+| `classes` | `group.classes.pip`, `group.classes.court` | The numbered minor arcana or courts |
 | `suits` | `group.suits.<suit-key>` | Every card of one suit |
 | `ranks` | `group.ranks.<rank-key>` | One rank across every suit |
 | `custom` | `group.custom.<name>` | Whatever the source's `cards` slot lists ([§4.5](#45-author-defined-groups)) |
 
-`group.all` replaces the global level that earlier drafts of this specification made a mechanism of its own. "Applies to every card" is a group like any other.
-
-No author may use a bare name under `group` for a group of their own: the six family names are reserved and everything else bare is invalid. This is a closed set at the centre of an otherwise open system, and it is accepted because the escape hatches are real — `custom` takes any name, and a qualified identifier takes any entity.
-
-`group.all` is a target on its own and takes a slot directly. The other five families take exactly one member segment.
+The six family names under `group` are reserved and everything else bare is invalid.
 
 ```toml
 [group.all.passages]
 text = "Every card in this deck is a question rather than an answer."
 
 [group.arcana.major.passages]
-theme = "The long arc: what happens to a person rather than what a person does."
+theme = "The major energies of your life."
 
 [group.classes.court.passages]
 theme = "People, or the parts of a person that behave like people."
 
 [group.ranks.page.passages]
-approach = "Learning. Enthusiastic, and not yet any good at it."
+approach = "Learning and enthusiastic."
 ```
 
 #### 4.4.1 Group Membership
 
-This specification defines which cards each builtin family member names, so that an application can decide whether a group's content is relevant to a card it is showing.
+This specification defines the card sets for builtin families.
 
 | Group | Members |
 | --- | --- |
@@ -633,17 +648,14 @@ This specification defines which cards each builtin family member names, so that
 | `group.ranks.<rank-key>` | Every minor arcanum whose rank is `<rank-key>` |
 | `group.custom.<name>` | Exactly the cards the source's `cards` slot lists ([§4.5](#45-author-defined-groups)) |
 
-Three consequences are stated because an implementer would otherwise have to guess:
+Note:
 
-- **Membership is evaluated against the deck in hand**, not against a fixed list of seventy-eight. A source is deck-independent, so `group.suits.wands` names whatever a given deck files under `wands`, and names nothing in a deck that renamed the suit.
-- **A card whose rank is a custom name is a member of neither class.** `pip` and `court` are defined by the canonical rank keys and this specification does not guess where a deck's invented rank belongs.
-- **A group naming a suit or rank no deck defines names no cards.** It is conforming and inert. An author writing for a deck with a fifth suit is doing the right thing, and an application holding a four-suit deck simply finds nothing.
-
-Membership defines relevance and nothing else. It is **not** an inheritance rule: a group's content does not become a card's content, does not override anything, and does not accumulate. [§9.2](#92-group-content) governs how a group's content is presented.
+- Membership is evaluated against the deck in hand and not against a fixed list of seventy-eight.
+- A card whose rank is a custom name is a member of neither class.
 
 ### 4.5 Author-Defined Groups
 
-A source MAY name a group the builtin families do not, under `custom`, and declare its membership with the `cards` slot.
+A source MAY name a group the builtin families do not under `custom`:
 
 ```toml
 [group.custom.thirteen_lunar]
@@ -695,7 +707,7 @@ relationships = "Say the thing before you have worked out how to say it."
 
 This is the middle path between admitting anything, which produces a specification that cannot describe its own documents, and closing the set, which cannot accept the second book.
 
-**Reversals.** No key of this version distinguishes upright from reversed. A source that draws the distinction uses its own prefixed keys — `x_upright`, `x_reversed` — and this specification will register a pair when material that needs them is in hand.
+**Reversals.** What a source says a target means when drawn reversed is the registered passage `reversed` ([§5.2](#52-the-passage-registry)). There is no `upright`: a source's upright reading is its principal treatment of the target, which is `text`. A source that prints an upright section beside a general essay uses its own prefixed key, `x_upright`, until a version registers one.
 
 ### 5.2 The Passage Registry
 
@@ -704,8 +716,9 @@ This is the middle path between admitting anything, which produces a specificati
 | `text` | String | The source's principal treatment of the target. The default passage |
 | `keywords` | Array of String | Short words or phrases the source associates with the target |
 | `theme` | String | What the target is about, at a level above any one reading |
-| `light` | String | The target's constructive range |
-| `shadow` | String | The target's destructive range. Not the reverse of `light` and not a reversed meaning |
+| `light` | String | The target's positive attributes |
+| `shadow` | String | The target's negative attributes |
+| `reversed` | String | What the source says the target means when drawn reversed (not divinatory; see [§5.3](#53-divinatory-passages)) |
 | `questions` | Array of String | Questions the source puts to a reader who draws the target |
 | `affirmation` | String | A first-person statement the source offers with the target |
 | `story` | String | A narrative, myth or anecdote the source tells about the target |
@@ -720,19 +733,15 @@ This is the middle path between admitting anything, which produces a specificati
 
 † Divinatory; see [§5.3](#53-divinatory-passages).
 
-The registry is small on purpose. It is exactly what the published material this specification was derived from uses, and it grows by minor version when a source needs a key it does not have.
-
 ### 5.3 Divinatory Passages
 
 Two registered keys are marked **divinatory**: `advice.fortune_telling` and `advice.timing`. The mark is a property of the *registry entry*, not of any passage, so a passage's value stays a plain string and an application can filter by category without inspecting text.
 
 An application MAY offer to hide divinatory passages, and one that does SHOULD hide them by category rather than by guessing from the text.
 
-The keys are registered because a source that carries them cannot otherwise be represented, and this specification's job is to transport what a source says. Transporting a sentence about timing is not performing a divination. **The draw remains excluded** ([§1.1](#11-scope-and-design-goals)): nothing here shuffles, randomizes, or selects a card, and no value in a document under this specification is an input to anything that does.
-
 ### 5.4 Symbols
 
-A **symbol** is an element of a card's imagery that a source discusses (e.g., the dog in The Fool's heel or the pillars of The High Priestess, etc.). It is written beneath the `symbols` slot, keyed by a **symbol key**, and its value is a table.
+A **symbol** is an element of a card's artwork that a source discusses (e.g., the dog in The Fool's heel or the pillars of The High Priestess, etc.). It is written beneath the `symbols` slot, keyed by a **symbol key**, and its value is a table.
 
 ```toml
 [card."major_arcana.00".symbols.the_animal_familiar]
@@ -747,22 +756,63 @@ text = "The edge is where the picture ends, not where the world does."
 | --- | --- | --- | --- |
 | `text` | REQUIRED | String or Array of String | What the source says about the element. The value rule is a passage's ([§5.1](#51-passage-keys-and-values)): it is non-empty, and an application MUST preserve the author's paragraphs |
 | `label` | OPTIONAL | String | The source's own heading for the element, as printed, errors included, less any punctuation that only separates it from the text. Non-empty |
+| `artwork` | OPTIONAL | String | The artwork key of the `about` row whose target's artwork this element is on ([§5.5](#55-artwork)) |
 
 **The symbol key is the author's and is one segment.** It is a [custom name](https://github.com/arcanaland/specifications/blob/main/DECK.md#32-custom-names), there is no registry of symbol keys and no `x_` prefix is asked of one, because two sources naming the same dog differently is the ordinary case rather than a portability problem. A symbol key is never dotted: in `[card."major_arcana.00".symbols.cliff.edge]`, `edge` is a field of the symbol `cliff`, not a symbol of its own.
 
 **`label` is for display.** An application showing a symbol with no `label` MAY derive a heading from its key. A source transcribing a book SHOULD carry the book's heading in `label`, because a key cannot hold the punctuation and capitalization a heading has, and the heading cannot be recovered from the key. A heading printed **run-in**, with the text following it on the same line, is recorded without the punctuation that only separates it from the text: *The Jester. In the royal court…* is `label = "The Jester"`. Punctuation that belongs to the heading stays, so a heading that asks a question keeps its `?`.
 
-**Further fields.** A field beneath a symbol other than `text` and `label` is not defined by this version, and an application ignores it ([§11.3](#113-conforming-applications-and-validators)). A later minor version may define fields here.
+**`artwork` says whose artwork the element is on.** It names an [`about` row](#415-relations) by its `key`, exactly as an artwork entry's key does, and resolves the same way. Absent, the element is on the artwork the source's unkeyed `about` rows name, or on no stated artwork where there are none.
 
-**What is not a symbol.** A symbol is something a reader could point to in a picture. Discussion of a picture as a whole, of a composition, or of another tradition's picture of the same card is a passage, under a key of its own ([§5.1](#51-passage-keys-and-values)). That a symbol is drawn in only some decks does not stop it being a symbol: a source writing about one deck's or one tradition's imagery says whose with an [`about` relation](#415-relations), and in its text.
+```toml
+[card."major_arcana.00".symbols.dog]
+artwork = "marseille"
+text = "…"
+```
+
+**Further fields.** A field beneath a symbol other than `text`, `label` and `artwork` is not defined by this version, and an application ignores it ([§11.3](#113-conforming-applications-and-validators)). A later minor version may define fields here.
+
+**What is not a symbol.** A symbol is something a reader could point to in an artwork. Discussion of an artwork as a whole, of a composition, or of another tradition's artwork for the same card is an [artwork entry](#55-artwork). That a symbol is drawn in only some decks does not stop it being a symbol: a source writing about one deck's or one tradition's artwork says whose with an [`about` relation](#415-relations), and in its text.
 
 A symbol MAY appear on a group target, where it is about an element shared by the group's cards. It carries no divinatory mark ([§5.3](#53-divinatory-passages)).
 
+### 5.5 Artwork
+
+An artwork entry is attributes text to the artwork itself, such as its composition, how it is drawn and how one tradition's artwork differs from another's. It is written beneath the `artwork` slot, keyed by an **artwork key**:
+
+```toml
+[meta]
+related = [
+  { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" },
+  { rel = "about", target = "land.arcana/pattern/tarot-de-marseille", key = "marseille", title = "The Marseille Image" },
+]
+
+[card."minor_arcana.cups.ten".artwork.marseille]
+text = "Ten cups, and no people at all."
+```
+
+| Field | Required | Type | Meaning |
+| --- | --- | --- | --- |
+| `text` | REQUIRED | String or Array of String | What the source says about the artwork. The value rule is a passage's ([§5.1](#51-passage-keys-and-values)): it is non-empty, and an application MUST preserve the author's paragraphs |
+| `label` | OPTIONAL | String | The source's own heading for this entry, where it differs from the binding's `title`, on the terms of a symbol's `label` ([§5.4](#54-symbols)). Non-empty |
+
+The artwork key is a [custom name](https://github.com/arcanaland/specifications/blob/main/DECK.md#32-custom-names) that describes the [`about` row](#415-relations) whose `key` it equals. The entry discusses that row's target's artwork: a deck's, or the artwork a pattern's decks share. The binding is declared once, in `[meta]`. A source with one subject still declares a keyed `about` row and writes its key on each entry.
+
+An artwork key that no `about` row binds is not an error. An application presents the entry without saying whose artwork it discusses, and a validator warns about it.
+
+A heading for an entry is its `label`, then its binding's `title`. An application with neither MAY derive one from the binding's target.
+
+**Seating.** An artwork entry is addressed in the source's own seating, like everything else in the source ([§3.2](#32-card-references)). It discusses how its binding's target draws the card the source means at that canonical ID, wherever the target seats it.
+
+**Further fields.** A field beneath an artwork entry other than `text` and `label` is not defined by this version and an application MAY ignore it.
+
+An artwork entry MAY appear on a group target, where it is about the artwork the group's cards share.
+
 ## 6. Correspondences
 
-A **correspondence** is a value a source attaches to a target that is drawn from a system outside this specification: an element, a planet, a letter, a colour, a number.
+A **correspondence** is a value a source attaches to a target that is drawn from a system outside this specification such as a planet, a color or a number.
 
-The line between a correspondence and a passage is what the value *is*, not where a source printed it. A correspondence is a term in a bounded vocabulary that a consumer can index, filter and cross-reference. A passage is written to be read. A book that prints "Element: Air" and "Affirmation: I go where I have not been" under one heading has one of each, and this specification files them apart.
+The line between a correspondence and a passage is what the value *is*, not where a source printed it. A correspondence is a term in a bounded vocabulary that a consumer can index, filter and cross-reference.
 
 ### 6.1 Correspondence Values
 
@@ -834,8 +884,8 @@ An overlay mirrors whatever subset of the base source's targets and entry keys i
 
 - `translates` MUST be a well-formed qualified identifier with no fragment, and MUST NOT equal the overlay's own `identifier`.
 - An overlay is a source in every other respect: it declares its own `identifier`, `name` and `license`, because a translation is a work with its own author and its own terms.
-- **An overlay carries `passages` and `symbols` only.** A `correspondences` or `cards` slot in an overlay is ignored, and a validator warns about it. Correspondence values are vocabulary terms rather than display strings ([§6.1](#61-correspondence-values)), and membership is not a property of a language.
-- **An overlay's [`related`](#415-relations) is ignored**, and a validator warns about it. An overlay's canonical IDs are its base source's, and so is its subject; an application reads both relations from the base source.
+- **An overlay carries `passages`, `symbols` and `artwork` only.** A `correspondences` or `cards` slot in an overlay is ignored, and a validator warns about it. Correspondence values are vocabulary terms rather than display strings ([§6.1](#61-correspondence-values)), and membership is not a property of a language.
+- **An overlay's [`related`](#415-relations) is ignored**, and a validator warns about it. An overlay's canonical IDs are its base source's, and so are its subject and its artwork bindings; an application reads all three from the base source.
 - Chains are not defined. An overlay whose `translates` names another overlay is conforming and an application MAY follow the chain, but this specification requires nothing of it.
 - An overlay of a source the application does not have carries nothing to attach to, and the application ignores it.
 
@@ -939,7 +989,7 @@ An application holding two sources that both say something about `major_arcana.0
 
 An application MAY let a user order or disable sources, and MAY present one first. That is a preference the user expressed, not a resolution this specification performed.
 
-An application MAY likewise present a source that is [`about`](#415-relations) a deck only alongside that deck, or first alongside it. That is a presentation the application chose and not a scope the source declared ([§2.1](#21-one-source-one-file)), and an `about` naming a pattern gives no such licence, since a pattern is not one deck's artwork.
+An application MAY likewise present a source that is [`about`](#415-relations) a deck only alongside that deck, or first alongside it. That is a presentation the application chose and not a scope the source declared ([§2.1](#21-sources-and-files)), and an `about` naming a pattern gives no such licence, since a pattern is not one deck's artwork. Nor does an `about` row carrying `key`, which states no subject ([§4.1.5](#415-relations)).
 
 This is a capability earlier drafts of this specification claimed and did not have. Conflict-resolution rules for merging overlapping properties across layers were specified, implemented by nothing, and would have produced a composite paragraph attributable to no one. A reader who wants *the* meaning of the Fool is, by design, not served here; a reader who wants to know what two writers said is.
 
@@ -998,9 +1048,9 @@ A conforming application:
 
 - MUST implement scanning ([§2.2.1](#221-scanning)) and shadowing ([§2.2.2](#222-shadowing)) over whatever roots it uses.
 - MUST resolve targets and slots by the positional rule of [§4.3](#43-slots).
-- MUST preserve every passage, symbol and correspondence it reads, including keys this specification does not define ([§5.1](#51-passage-keys-and-values)).
+- MUST preserve every passage, symbol, artwork entry and correspondence it reads, including keys this specification does not define ([§5.1](#51-passage-keys-and-values)).
 - MUST attribute what it presents ([§8.4](#84-attribution-in-presentation)) and MUST NOT merge sources ([§9.1](#91-sources-do-not-merge)).
-- MUST ignore `[app]` subtables it does not own ([§10](#10-extensibility)), and every table, key and value this specification does not define.
+- MUST ignore `[app]` subtables it does not own ([§10](#10-extensibility)), every slot this version does not define ([§4.3](#43-slots)), and every table, key and value this specification does not define.
 - MUST NOT reject a source for warnings ([§11.2](#112-errors-and-warnings)).
 
 An application need not implement overlays, group content or divinatory filtering. Where it does not, it presents the base source's passages in their own language, presents no group content, and hides nothing.
@@ -1027,6 +1077,8 @@ Each rule is labeled **E** for error or **W** for warning.
 | **E** | `[meta].related` carries at most one `rel = "pattern"` entry ([§4.1.5](#415-relations)). |
 | **W** | A `[meta].related` `rel` outside the registry of [§4.1.5](#415-relations) that is not prefixed `x_`. Applications ignore it, and a later version of this specification may claim the name. |
 | **W** | A `rel = "about"` entry whose `target`'s type segment is neither `deck` nor `pattern` ([§4.1.5](#415-relations)). |
+| **E** | A `[meta].related` entry's `key`, where present on an `about` row, is a well-formed [custom name](https://github.com/arcanaland/specifications/blob/main/DECK.md#32-custom-names), and no two `about` rows carry the same `key` ([§4.1.5](#415-relations)). |
+| **W** | A `key` on a `[meta].related` entry whose `rel` is not `about`. An application ignores it ([§4.1.5](#415-relations)). |
 | **W** | A `publisher`, `published_date`, `isbn`, `url` or `rights_status` key directly under `[meta]`. All five describe the work rather than the document and are `[meta.work]` keys since 1.0 ([Appendix B](#appendix-b-reserved-and-deprecated-names)). |
 | **E** | `[meta].schema_version` has the form [§1.4](#14-versioning-and-compatibility) requires. |
 | **E** | `[meta].identifier` is a well-formed qualified identifier carrying no fragment ([§3.1](#31-source-identity)). |
@@ -1042,13 +1094,19 @@ Each rule is labeled **E** for error or **W** for warning.
 | **E** | Every key under `card` is a well-formed canonical ID written as a single TOML key, carrying no variant suffix ([§3.2](#32-card-references), [§3.5](#35-identifiers-in-toml)). A document writing `[card.major_arcana.00]` has declared a table named `major_arcana` rather than the card `major_arcana.00`. |
 | **E** | Every key directly under `group` either contains a `/` and is a well-formed qualified identifier, or contains no `/` and is one of the six builtin family names ([§3.3](#33-group-identifiers), [§4.4](#44-builtin-groups)). |
 | **E** | Under a builtin family other than `all`, exactly one member segment follows, and it is a value that family admits: `major` or `minor` under `arcana`, `pip` or `court` under `classes`, a well-formed suit key under `suits`, a well-formed rank key under `ranks`, a well-formed [custom name](https://github.com/arcanaland/specifications/blob/main/DECK.md#32-custom-names) under `custom` ([§4.4](#44-builtin-groups)). |
-| **E** | The segment in a target's slot position is `passages`, `symbols`, `correspondences` or `cards` ([§4.3](#43-slots)). |
+| **E** | The segment in a target's slot position is a well-formed [custom name](https://github.com/arcanaland/specifications/blob/main/DECK.md#32-custom-names) ([§4.3](#43-slots)). |
+| **W** | A slot other than `passages`, `symbols`, `artwork`, `correspondences` and `cards`. An application ignores it and everything beneath it, and a later version of this specification may define it ([§4.3](#43-slots)). |
 | **E** | A `cards` slot appears only on a `group.custom.<name>` target, and its value is a non-empty array of strings, each a well-formed canonical ID with no variant suffix, with no duplicates ([§4.5](#45-author-defined-groups)). |
 | **W** | A `group.custom.<name>` target with no `cards` slot. It names no cards and nothing it carries can be attached to anything ([§4.5](#45-author-defined-groups)). |
 | **E** | Every entry key part beneath `passages` or `correspondences`, other than in an entry [Appendix B](#appendix-b-reserved-and-deprecated-names) reserves, is a well-formed [custom name](https://github.com/arcanaland/specifications/blob/main/DECK.md#32-custom-names) ([§3.4](#34-grammar)). |
 | **E** | Every leaf beneath `passages`, other than an entry [Appendix B](#appendix-b-reserved-and-deprecated-names) reserves, is a non-empty string or a non-empty array of non-empty strings ([§5.1](#51-passage-keys-and-values)). |
 | **E** | Every key beneath `symbols` is a well-formed [custom name](https://github.com/arcanaland/specifications/blob/main/DECK.md#32-custom-names) whose value is a table carrying `text`. `text` is a non-empty string or a non-empty array of non-empty strings, and `label`, where present, is a non-empty string ([§5.4](#54-symbols)). |
-| **W** | A key beneath a symbol other than `text` and `label`. An application ignores it ([§5.4](#54-symbols)). |
+| **W** | A key beneath a symbol other than `text`, `label` and `artwork`. An application ignores it ([§5.4](#54-symbols)). |
+| **E** | A symbol's `artwork`, where present, is a string ([§5.4](#54-symbols)). |
+| **W** | A symbol's `artwork` that no `about` row's `key` equals ([§5.4](#54-symbols)). |
+| **E** | Every key beneath `artwork` is a well-formed [custom name](https://github.com/arcanaland/specifications/blob/main/DECK.md#32-custom-names) whose value is a table carrying `text`. `text` is a non-empty string or a non-empty array of non-empty strings, and `label`, where present, is a non-empty string ([§5.5](#55-artwork)). |
+| **W** | An artwork key that no `about` row's `key` equals ([§5.5](#55-artwork)). |
+| **W** | A key beneath an artwork entry other than `text` and `label`. An application ignores it ([§5.5](#55-artwork)). |
 | **W** | A passage whose entry key begins `symbols.`. It is the draft spelling of a [symbol](#54-symbols), and an application ignores it rather than reading it as either a passage or a symbol ([Appendix B](#appendix-b-reserved-and-deprecated-names)). This is the only rule that applies to such an entry: what an application ignores, a validator does not otherwise check. |
 | **E** | Every leaf beneath `correspondences` is a string, integer, float or boolean, or a non-empty array of those ([§6.1](#61-correspondence-values)). |
 | **W** | A passage or correspondence key, other than one [Appendix B](#appendix-b-reserved-and-deprecated-names) reserves, outside the registries of [§5.2](#52-the-passage-registry) and [§6.2](#62-the-correspondence-registry) that is not prefixed `x_`. It is preserved either way, and a later version of this specification may claim the name. |
@@ -1282,7 +1340,7 @@ theme = "L'intention, l'action, et la direction que prend une chose."
 
 The case [§4.1.4](#414-the-work-behind-a-source) exists for, and the one Appendix A did not have: the text is the document author's, the book is someone else's, and the two are told apart. Note that `[meta].name` is not the work's title — the notes are not the book.
 
-The two [relations](#415-relations) say different things. `pattern` says the notes' `major_arcana.02` is the card Rider-Waite-Smith seats there. `about` says the pillars they discuss are the ones in that deck's picture, which a deck realizing the same pattern need not draw.
+The two [relations](#415-relations) say different things. `pattern` says the notes' `major_arcana.02` is the card Rider-Waite-Smith seats there. `about` says the pillars they discuss are the ones in that deck's artwork, which a deck realizing the same pattern need not draw.
 
 ```toml
 [meta]
@@ -1337,9 +1395,9 @@ Applications MUST ignore these names in a 1.0 source.
 | `[court_cards]`, `[non_court_cards]` | Court and non-court properties | Replaced in 1.0 by [`group.classes.court`](#44-builtin-groups) and `group.classes.pip` |
 | `[numbers.<number>]` | Properties of all cards carrying a number | Removed in 1.0 with no direct replacement. For the minor arcana it named the same cards as [`group.ranks.<rank>`](#44-builtin-groups); a source meaning a number across both arcana declares a [`custom` group](#45-author-defined-groups), which makes the numerological claim the source's rather than this specification's |
 | `[cards.<card-type>.<key>]` | Per-card properties, written as a key path | Replaced in 1.0 by [`[card."<canonical-id>"]`](#35-identifiers-in-toml), written as a single key |
-| `[contexts.<name>.*]`, `[traditions.<name>.*]` | Interpretive frameworks nested inside a layer file | Removed in 1.0. A context or a tradition is a [source](#21-one-source-one-file) of its own, or a [passage key](#52-the-passage-registry) such as `advice.relationships` |
+| `[contexts.<name>.*]`, `[traditions.<name>.*]` | Interpretive frameworks nested inside a layer file | Removed in 1.0. A context or a tradition is a [source](#21-sources-and-files) of its own, or a [passage key](#52-the-passage-registry) such as `advice.relationships` |
 | `[layers].namespaces`, and the collection file that carried it | A file listing other layers by namespace | Removed in 1.0. Sources are discovered by [scanning](#221-scanning), not enumerated |
-| `upright`, `reversed` | Per-card upright and reversed meanings | Not defined in 1.0 ([§5.1](#51-passage-keys-and-values)) |
+| `upright` | A per-card upright meaning, beside `reversed` | Not defined in 1.0. A source's upright reading is `text` ([§5.1](#51-passage-keys-and-values)). `reversed` is registered again in 1.0 with the meaning it had ([§5.2](#52-the-passage-registry)) |
 | `<key>.<lang>` dotted suffixes | Localization, as in `name.fr` beside `name` | Removed in 1.0. The construct is not valid TOML — a key cannot be a string and a table in one document. Localization is by [overlay file](#71-overlay-files) |
 
 ## Appendix C. Platform Conventions (Informative)
@@ -1364,10 +1422,12 @@ Version 1.0 is a rewrite. Version 0.1 was a draft that no file in the world ever
 
 **Newly specified.**
 
-- [Sources](#21-one-source-one-file), the unit of the file: one work, one attribution, one license, whether it is a book or a body of practice with no author at all.
-- [Targets and slots](#42-targets), one shape used everywhere: a target, then `passages`, `symbols`, `correspondences` or `cards`, then a key. Everything a source says about one card is contiguous.
-- The [positional slot rule](#43-slots), which makes the target/key boundary structural rather than a matter of reserved vocabulary, so that a deck may mint a custom card named `passages`.
-- [Symbols](#54-symbols), the elements of a card's imagery a source discusses, each a table carrying the source's text and its own printed heading.
+- [Sources](#21-sources-and-files), the unit of the file: one work, one attribution, one license, whether it is a book or a body of practice with no author at all.
+- [Targets and slots](#42-targets), one shape used everywhere: a target, then `passages`, `symbols`, `artwork`, `correspondences` or `cards`, then a key. Everything a source says about one card is contiguous.
+- The [positional slot rule](#43-slots), which makes the target/key boundary structural rather than a matter of reserved vocabulary, so that a deck may mint a custom card named `passages`. The set of slots is open: a reader passes over a slot a later minor version defines.
+- [Symbols](#54-symbols), the elements of a card's artwork a source discusses, each a table carrying the source's text and its own printed heading.
+- [Artwork entries](#55-artwork), what a source says about a card's artwork as a whole, bound by an artwork key to the `about` row naming whose artwork it is.
+- A registered [`reversed`](#52-the-passage-registry) passage.
 - [Builtin groups](#44-builtin-groups) with [defined membership](#441-group-membership), replacing the hardcoded cascade with six reserved names inside an open group namespace.
 - [Author-defined groups](#45-author-defined-groups) and the `cards` slot, for a grouping the builtin families do not name.
 - [Qualified identifiers under `group`](#33-group-identifiers), by which a source attaches meaning to a position in a published spread.
