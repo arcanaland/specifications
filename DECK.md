@@ -1579,9 +1579,9 @@ thumbhash = "1QcSHQRnh493V4dIh4eXh1h4kJUI"
 
 Every key is optional and independent. A deck MAY use any combination and MAY use different combinations for different cards. A file with none of them is a well-formed surrogate.
 
-How a palette is extracted from artwork is not specified, and neither is its length. "Most prominent first" is the extractor's own ranking, so two producers' palettes for one card are not expected to agree.
+How a palette is extracted from artwork is not specified nor is its length. Most prominent first is the extractor's own ranking, so two producers' palettes for one card are not expected to agree.
 
-Entries of `palette_weights` are positional: entry *i* is the share of entry *i* in `palette`. A palette MAY be given without weights, and weights without a palette describe nothing. A weight is a share of the artwork, not a rank, so the weights need not decrease, and their sum MAY be less than 1 where the extractor left pixels out, such as transparent corners or a border. An application that draws proportional swatches normalizes by the sum. Three decimal places are enough.
+Entries of `palette_weights` are positional: entry *i* is the share of entry *i* in `palette`. A palette MAY be given without weights. A weight is a share of the artwork, not a rank, so the weights need not decrease, and their sum MAY be less than 1 where the extractor left pixels out, such as transparent corners or a border. An application that draws proportional swatches normalizes by the sum. Three decimal places are enough.
 
 A surrogate file records colors and not color names. An application that wants a palette named in some vocabulary computes the names from `palette`.
 
