@@ -707,7 +707,20 @@ relationships = "Say the thing before you have worked out how to say it."
 
 This is the middle path between admitting anything, which produces a specification that cannot describe its own documents, and closing the set, which cannot accept the second book.
 
-**Reversals.** What a source says a target means when drawn reversed is the registered passage `reversed` ([§5.2](#52-the-passage-registry)). There is no `upright`: a source's upright reading is its principal treatment of the target, which is `text`. A source that prints an upright section beside a general essay uses its own prefixed key, `x_upright`, until a version registers one.
+**Reversals.** A passage whose name begins `reversed.` is the reversed form of the passage that it refers to. `reversed.<key>` is what the target `<key>` means when it is drawn reversed and it takes `<key>`'s registry entry. Its value, its meaning and the [divinatory](#53-divinatory-passages) mark are inherited from the original. Where `<key>` is unregistered, so is `reversed.<key>`. `reversed.text` is the source's principal treatment of the reversed target.
+
+```toml
+[card."minor_arcana.cups.03".passages.advice]
+fortune_telling = "What the source says the card foretells."
+
+[card."minor_arcana.cups.03".passages.reversed]
+text = "The source's principal treatment of the card drawn reversed."
+
+[card."minor_arcana.cups.03".passages.reversed.advice]
+fortune_telling = "What the source says the card foretells when drawn reversed."
+```
+
+There is no `upright` and no `upright.` prefix because a source's upright reading is the unprefixed key. The prefix applies once (`reversed.reversed.<key>` names nothing), and a passage named `reversed` alone is not defined ([Appendix B](#appendix-b-reserved-and-deprecated-names)). Reversed forms are passages only. A correspondence key has none in this version.
 
 ### 5.2 The Passage Registry
 
@@ -718,7 +731,6 @@ This is the middle path between admitting anything, which produces a specificati
 | `theme` | String | What the target is about, at a level above any one reading |
 | `light` | String | The target's positive attributes |
 | `shadow` | String | The target's negative attributes |
-| `reversed` | String | What the source says the target means when drawn reversed (not divinatory; see [§5.3](#53-divinatory-passages)) |
 | `questions` | Array of String | Questions the source puts to a reader who draws the target |
 | `affirmation` | String | A first-person statement the source offers with the target |
 | `story` | String | A narrative, myth or anecdote the source tells about the target |
@@ -733,9 +745,11 @@ This is the middle path between admitting anything, which produces a specificati
 
 † Divinatory; see [§5.3](#53-divinatory-passages).
 
+Every key above also has a reversed form, `reversed.<key>`, which takes the key's row ([§5.1](#51-passage-keys-and-values)).
+
 ### 5.3 Divinatory Passages
 
-Two registered keys are marked **divinatory**: `advice.fortune_telling` and `advice.timing`. The mark is a property of the *registry entry*, not of any passage, so a passage's value stays a plain string and an application can filter by category without inspecting text.
+Two registered keys are marked **divinatory**: `advice.fortune_telling` and `advice.timing`. So are their reversed forms, `reversed.advice.fortune_telling` and `reversed.advice.timing` ([§5.1](#51-passage-keys-and-values)). The mark is a property of the *registry entry*, not of any passage, so a passage's value stays a plain string and an application can filter by category without inspecting text.
 
 An application MAY offer to hide divinatory passages, and one that does SHOULD hide them by category rather than by guessing from the text.
 
@@ -1108,6 +1122,7 @@ Each rule is labeled **E** for error or **W** for warning.
 | **W** | An artwork key that no `about` row's `key` equals ([§5.5](#55-artwork)). |
 | **W** | A key beneath an artwork entry other than `text` and `label`. An application ignores it ([§5.5](#55-artwork)). |
 | **W** | A passage whose entry key begins `symbols.`. It is the draft spelling of a [symbol](#54-symbols), and an application ignores it rather than reading it as either a passage or a symbol ([Appendix B](#appendix-b-reserved-and-deprecated-names)). This is the only rule that applies to such an entry: what an application ignores, a validator does not otherwise check. |
+| **W** | A passage named `reversed`, or one whose name begins `reversed.reversed.`. An application ignores either. ([§5.1](#51-passage-keys-and-values), [Appendix B](#appendix-b-reserved-and-deprecated-names)). |
 | **E** | Every leaf beneath `correspondences` is a string, integer, float or boolean, or a non-empty array of those ([§6.1](#61-correspondence-values)). |
 | **W** | A passage or correspondence key, other than one [Appendix B](#appendix-b-reserved-and-deprecated-names) reserves, outside the registries of [§5.2](#52-the-passage-registry) and [§6.2](#62-the-correspondence-registry) that is not prefixed `x_`. It is preserved either way, and a later version of this specification may claim the name. |
 | **W** | A source declaring no `card` and no `group` target. The document says nothing ([§11.1](#111-conforming-source)). |
@@ -1397,7 +1412,8 @@ Applications MUST ignore these names in a 1.0 source.
 | `[cards.<card-type>.<key>]` | Per-card properties, written as a key path | Replaced in 1.0 by [`[card."<canonical-id>"]`](#35-identifiers-in-toml), written as a single key |
 | `[contexts.<name>.*]`, `[traditions.<name>.*]` | Interpretive frameworks nested inside a layer file | Removed in 1.0. A context or a tradition is a [source](#21-sources-and-files) of its own, or a [passage key](#52-the-passage-registry) such as `advice.relationships` |
 | `[layers].namespaces`, and the collection file that carried it | A file listing other layers by namespace | Removed in 1.0. Sources are discovered by [scanning](#221-scanning), not enumerated |
-| `upright` | A per-card upright meaning, beside `reversed` | Not defined in 1.0. A source's upright reading is `text` ([§5.1](#51-passage-keys-and-values)). `reversed` is registered again in 1.0 with the meaning it had ([§5.2](#52-the-passage-registry)) |
+| `upright` | A per-card upright meaning, beside `reversed` | Not defined in 1.0. A source's upright reading is `text`, or the unprefixed key beside its [reversed form](#51-passage-keys-and-values) |
+| `reversed`, as a passage | A reversed meaning: in 0.1 a key inside a context, and in a draft of 1.0 a registered String passage | Replaced in 1.0 by the [`reversed.` prefix](#51-passage-keys-and-values), because the sources in hand print reversed forms of several passages, of more than one value type, on groups as well as cards, and a passage named `reversed` cannot also be a table. Its nearest form is `reversed.text`. There is no fallback: a 1.0 reader does not read it as `reversed.text`, and a validator reports it ([§11.4](#114-validation-rules)). `reversed` beneath `passages` is a prefix only |
 | `<key>.<lang>` dotted suffixes | Localization, as in `name.fr` beside `name` | Removed in 1.0. The construct is not valid TOML — a key cannot be a string and a table in one document. Localization is by [overlay file](#71-overlay-files) |
 
 ## Appendix C. Platform Conventions (Informative)
@@ -1427,7 +1443,7 @@ Version 1.0 is a rewrite. Version 0.1 was a draft that no file in the world ever
 - The [positional slot rule](#43-slots), which makes the target/key boundary structural rather than a matter of reserved vocabulary, so that a deck may mint a custom card named `passages`. The set of slots is open: a reader passes over a slot a later minor version defines.
 - [Symbols](#54-symbols), the elements of a card's artwork a source discusses, each a table carrying the source's text and its own printed heading.
 - [Artwork entries](#55-artwork), what a source says about a card's artwork as a whole, bound by an artwork key to the `about` row naming whose artwork it is.
-- A registered [`reversed`](#52-the-passage-registry) passage.
+- Reversed forms of passages, by the [`reversed.` prefix](#51-passage-keys-and-values).
 - [Builtin groups](#44-builtin-groups) with [defined membership](#441-group-membership), replacing the hardcoded cascade with six reserved names inside an open group namespace.
 - [Author-defined groups](#45-author-defined-groups) and the `cards` slot, for a grouping the builtin families do not name.
 - [Qualified identifiers under `group`](#33-group-identifiers), by which a source attaches meaning to a position in a published spread.
