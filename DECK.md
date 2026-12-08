@@ -1717,9 +1717,9 @@ classic = "A blue and white geometric pattern featuring roses and lilies."
 
 A name file groups strings by kind rather than by card, so a translator works down a list of one kind of string at a time.
 
-Two facets are defined, `name` and `alt_text`. Together with the reserved [`[metadata]`](#721-name-file-metadata) they are the only top-level tables a name file has and a validator SHOULD report any other ([§10.4](#104-validation-rules)) rather than ignore it. An unrecognized facet is an error and not the silent ignoring of [§9](#9-extensibility), because it supplies no strings at all and a fully translated deck would present as an untranslated one.
+Two facets are defined, `name` and `alt_text`. Together with the reserved [`[metadata]`](#721-name-file-metadata) they are the only top-level tables a name file has and a validator SHOULD report any other ([§10.4](#104-validation-rules)) rather than ignore it. An unrecognized facet is an error and not the silent ignoring of [§9](#9-extensibility), because it supplies no strings at all and a fully translated deck would present as an untranslated one. That holds where the deck declares the version the reader implements, or an earlier one. A deck declaring a later minor version of the same major may carry a facet, or an entity kind below one, that the later version added ([§1.4](#14-versioning-and-compatibility)). An application MUST ignore such a table and resolve every other string as usual, and a validator reports it as a warning rather than an error ([§10.4](#104-validation-rules)).
 
-Below the facet, the entity kinds are closed:
+Below the facet, the entity kinds are closed within a [minor version](#14-versioning-and-compatibility):
 
 | Kind | Names | Its keys are |
 | --- | --- | --- |
@@ -2124,7 +2124,7 @@ A conforming application:
 - MUST ignore `[app]` subtables it does not own ([§9](#92-the-app-table)), and every table, key and value this specification does not define.
 - MUST NOT reject a deck for warnings ([§10.2](#102-errors-and-warnings)).
 
-An application need not implement card variants, ANSI art, SVG, surrogates or localization beyond the strings the manifest supplies. Where it does not, it uses the defaults those sections define. An application that does not implement surrogates ignores the `surrogate/` root as it ignores any kind it cannot render, and so treats a [surrogate deck](#69-surrogate-decks) as a deck whose cards have no assets, which [§6.7.6](#676-when-no-asset-is-found) already defines. A conforming validator implements the rules in [§10.4](#104-validation-rules).
+An application need not implement card variants, ANSI art, SVG, surrogates or localization beyond the strings the manifest supplies. Where it does not, it uses the defaults those sections define. An application that does not implement surrogates ignores the `surrogate/` root as it ignores any kind it cannot render, and so treats a [surrogate deck](#69-surrogate-decks) as a deck whose cards have no assets, which [§6.7.6](#676-when-no-asset-is-found) already defines. A conforming validator implements one version of this specification and grades a deck against the rules in [§10.4](#104-validation-rules) as that version states them.
 
 Neither an application nor a validator need accept a [container](#24-deck-containers). One that does not is unaffected by the container rules of [§10.4](#104-validation-rules) and remains conforming. Those rules are written as though a container were given, and a validator that sees only a directory reports none of them. Likewise, a rule stated over a library binds a validator only where it can see one.
 
@@ -2141,6 +2141,7 @@ Each rule is labeled **E** for error or **W** for warning.
 | **E** | `[deck].published_date` is a `published-date` ([§3.5](#35-grammar)) denoting a real calendar date ([§4.1.6](#416-published-date)). |
 | **E** | Every top-level table in a name file is a facet this specification defines, meaning `name` or `alt_text`, or is the reserved `[metadata]` table ([§7.2](#72-language-resolution)). |
 | **E** | Below the facet, every table names an [entity kind](#72-language-resolution) this specification defines, and every key corresponds to a card, suit, rank, card variant or card back design the deck defines or to a [group family member](#722-group-names), or is `name_template` under `[name.card.minor_arcana]` or one of its suit subtables, or appears in the reserved `[metadata]` table or its `alt_text` subtable. |
+| **W** | In place of the two rules above: where the deck's `[deck].schema_version` names the same major version as the one the validator implements ([§10.3](#103-conforming-applications-and-validators)) and a later minor, both compared as decimal integers, a top-level table in a name file that is not a facet this specification defines, or a table below a facet that names no entity kind it defines. The validator names the table and says the deck declares a later version than it implements. An application ignores the table ([§7.2](#72-language-resolution)). |
 | **E** | Every `name_template`, at any of the four sites [§7.3.1](#731-minor-arcana-name-composition) defines, is a string containing no placeholder other than `{rank}` and `{suit}`. |
 | **E** | Every name file's stem is a well-formed BCP 47 language tag and no two differ only in case. |
 | **W** | `[deck].default_language` names no name file the deck ships. The nomination selects among the deck's own files and resolution falls through to the manifest either way, so a deck missing the file it prefers is still complete ([§7.2](#72-language-resolution)). |
@@ -2692,6 +2693,7 @@ An application MAY support 1.0 decks alongside 2.0 ones. Where it does, it reads
 
 - Removed `palette_snapped` from the [surrogate file](#681-the-surrogate-file) and added `palette_weights`, the share of the artwork each palette entry represents.
 - [§3.4](#34-deck-identity) permits a tool that creates a deck to mint its identifier, and keeps forbidding a derived one.
+- A [name-file](#72-language-resolution) facet or entity kind that a later minor version adds is a warning rather than an error, and an application ignores it, so that name files can grow as [§1.4](#14-versioning-and-compatibility) promises.
 
 ## Appendix F. Features at Risk
 
