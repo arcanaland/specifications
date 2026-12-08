@@ -2579,7 +2579,6 @@ Applications MUST ignore these names in a 2.0 deck.
 | `id` on `[custom_cards.major_arcana.<key>]` | A custom card's identifier in 1.0 | Removed in 2.0. The table key is the card's canonical ID |
 | `[remap_major_arcana]` | A table remapping major arcana display positions in 1.0 | Removed in 2.0. No published deck used it and it was unnecessary |
 | `created_date`, `updated_date` | Two dates on `[deck]` in 1.0 | Replaced in 2.0 by [`published_date`](#416-published-date). |
-| `palette_snapped` in a surrogate file | Each `palette` entry replaced by the nearest CSS Color 4 named color, in 2.0 Release Candidate 1 | Removed in Release Candidate 2. |
 
 ## Appendix C. Canonical Card Names (Informative)
 
@@ -2688,12 +2687,6 @@ An application MAY support 1.0 decks alongside 2.0 ones. Where it does, it reads
 - Clarified the intention of  [`[deck].tags`](#418-tags).
 - Defined what [`[app]`](#92-the-app-table) is for and reserved top-level table names outside it.
 - Lifted deck [ordering](#5-ordering) out of the `[cards]` field reference into a section of its own, beside the other two resolution algorithms ([§6.7](#67-card-image-resolution), [§7.3](#73-display-name-resolution)). The rules are unchanged.
-
-**Since Release Candidate 1.**
-
-- Removed `palette_snapped` from the [surrogate file](#681-the-surrogate-file) and added `palette_weights`, the share of the artwork each palette entry represents.
-- [§3.4](#34-deck-identity) permits a tool that creates a deck to mint its identifier, and keeps forbidding a derived one.
-- A [name-file](#72-language-resolution) facet or entity kind that a later minor version adds is a warning rather than an error, and an application ignores it, so that name files can grow as [§1.4](#14-versioning-and-compatibility) promises.
 
 ## Appendix F. Features at Risk
 
