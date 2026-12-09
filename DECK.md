@@ -3,7 +3,7 @@
 **Author**
 - Adam Fidel <adam@arcana.land>
 
-**Publication Date**: 2026-10-25, **Version**: 2.0 (RC 1)
+**Publication Date**: 2026-10-25, **Version**: 2.0 (RC 2)
 
 ## Table of Contents
 
@@ -118,8 +118,8 @@
 - [Appendix C. Canonical Card Names (Informative)](#appendix-c-canonical-card-names-informative)
 - [Appendix D. Platform Conventions (Informative)](#appendix-d-platform-conventions-informative)
 - [Appendix E. Changelog](#appendix-e-changelog)
-- [Appendix F. Features at Risk](#appendix-f-features-at-risk)
   - [Version 2.0](#version-20)
+- [Appendix F. Features at Risk](#appendix-f-features-at-risk)
 
 ## 1. Introduction
 
@@ -206,7 +206,6 @@ The documents below are referenced normatively unless marked informative. A date
 | **OARS 1.1** | Open Age Ratings Service, [specification](https://github.com/hughsie/oars/blob/master/specification/oars-1.1.md) and [attribute list](https://hughsie.github.io/oars/generate.html) | [§4.1.5](#415-content-rating) |
 | **IPTC Digital Source Type** | IPTC NewsCodes [controlled vocabulary](https://cv.iptc.org/newscodes/digitalsourcetype/), also used by [C2PA](https://spec.c2pa.org/specifications/specifications/2.4/specs/C2PA_Specification.html) | [§4.1.7](#417-artwork-origin) |
 | **SAUCE** (informative) | [Standard Architecture for Universal Comment Extensions](https://www.acid.org/info/sauce/sauce.htm) | [§6.4](#64-ansi-art) |
-| **CSS Color 4** | [Named colors](https://www.w3.org/TR/css-color-4/#named-colors) | [§6.8.1](#681-the-surrogate-file) |
 | **ThumbHash** (informative) | [evanw.github.io/thumbhash](https://evanw.github.io/thumbhash/) | [§6.8.1](#681-the-surrogate-file) |
 | **BCP 47** | Tags for Identifying Languages ([RFC 5646](https://www.rfc-editor.org/rfc/rfc5646)) | [§7.1](#71-language-tags) |
 | **RFC 4647** | Matching of Language Tags | [§7.2](#72-language-resolution) |
@@ -446,7 +445,7 @@ An `identifier` names the deck as a whole and MUST NOT include a fragment.
 
 An identifier names the deck across all of its versions. A packager who reissues a deck MUST NOT change its `identifier` on account of the new `[deck].version`, and MUST mint a new identifier where the package has become a different deck rather than a new version of the same one.
 
-A deck SHOULD provide an `identifier`, since a deck without one cannot be referenced from another Arcana Land document. Applications and validators MUST NOT synthesize one for a deck that lacks it. Two decks in one library MAY declare the same `identifier` under different directory names, although a validator warns about it.
+A deck SHOULD provide an `identifier`, since a deck without one cannot be referenced from another Arcana Land document. An application or validator MUST NOT supply an `identifier` for a deck it did not create, whether derived from the deck's directory name, its `[deck].name` or anything else. A tool that creates a new deck is that deck's [packager](#13-terminology) and MAY mint its identifier under a realm it controls ([§3.3](#33-qualified-identifiers)). In such an instance, the tool SHOULD include a component that makes the identifier unique such as a random suffix. Two decks in one library MAY declare the same `identifier` under different directory names although a validator warns about it.
 
 ### 3.5 Grammar
 
@@ -963,6 +962,8 @@ Declare the term for how the artwork principally came to exist, or, where a late
 
 An absent `origin` means the packager gave no value and an application MUST NOT read it as an assertion that the artwork is human-made.
 
+A [surrogate deck](#69-surrogate-decks) contains no artwork, so its `[deck.origin]` has nothing to describe.
+
 **Per-artwork origin.** A card has the same table under its [`[cards]`](#43-cards) entry, a [variant](#312-card-references-and-the-variant-suffix) under its own entry in the same table, and a [card back design](#42-card_backs) under `[card_backs.designs.<key>]`:
 
 ```toml
@@ -1410,7 +1411,7 @@ The designs a deck has are the union of the stems found across every card back d
 
 - The whole stem is the design key and card backs have no notion of variants.
 - A stem that is not a well-formed [custom name](#32-custom-names) defines no design. Discovery ignores the file, which is reported as a warning rather than an error ([§10.4](#104-validation-rules)), exactly as a raster image outside an image root is ignored.
-- The [extension chain](#674-the-extension-chain) applies. A deck SHOULD supply each design in a [baseline format](#674-the-extension-chain). A card has a reference deck to fall back on and a back does not ([§6.7.7](#677-resolving-a-card-back)), so an application that cannot decode a design substitutes its own generic back and the deck's design is never seen.
+- The [extension chain](#674-the-extension-chain) applies. A deck SHOULD supply each design that has an image in a [baseline format](#674-the-extension-chain). A design whose only assets are [surrogates](#68-surrogate-assets) has no image, and this does not apply to it. A card has a reference deck to fall back on and a back does not ([§6.7.7](#677-resolving-a-card-back)), so an application that cannot decode a design substitutes its own generic back and the deck's design is never seen.
 - An explicit `image` path on `[card_backs.designs.<key>]` overrides discovery for that design in every kind and size.
 - Card backs MAY have different dimensions and aspect ratios from the card fronts.
 
@@ -1564,19 +1565,25 @@ A surrogate file is a TOML document ([§2.3](#23-file-format-and-encoding)) whos
 | Key | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `palette` | Array of String | No | `[]` | Dominant colors, most prominent first, each an sRGB hex triplet written `#rrggbb` in lower case. |
-| `palette_snapped` | Array of String | No | `[]` | `palette`, each entry replaced by the nearest [CSS Color 4 named color](https://www.w3.org/TR/css-color-4/#named-colors). |
+| `palette_weights` | Array of Float | No | `[]` | The share of the artwork each `palette` entry represents, each greater than 0 and at most 1. |
 | `thumbhash` | String | No | none | A [ThumbHash](https://evanw.github.io/thumbhash/) of the artwork, Base64-encoded. |
 
 An example `surrogate/major_arcana/00.toml`:
 
 ```toml
-# generated by libarcana 0.4.2
+# generated by <tool> <version>
 palette = ["#e8d5a3", "#2b4a6f", "#8c3b2e", "#d9d2c4"]
-palette_snapped = ["wheat", "darkslateblue", "sienna", "lightgray"]
+palette_weights = [0.41, 0.27, 0.18, 0.14]
 thumbhash = "1QcSHQRnh493V4dIh4eXh1h4kJUI"
 ```
 
 Every key is optional and independent. A deck MAY use any combination and MAY use different combinations for different cards. A file with none of them is a well-formed surrogate.
+
+How a palette is extracted from artwork is not specified nor is its length. Most prominent first is the extractor's own ranking, so two producers' palettes for one card are not expected to agree.
+
+Entries of `palette_weights` are positional: entry *i* is the share of entry *i* in `palette`. A palette MAY be given without weights. A weight is a share of the artwork, not a rank, so the weights need not decrease, and their sum MAY be less than 1 where the extractor left pixels out, such as transparent corners or a border. An application that draws proportional swatches normalizes by the sum. Three decimal places are enough.
+
+A surrogate file records colors and not color names. An application that wants a palette named in some vocabulary computes the names from `palette`.
 
 ### 6.9 Surrogate Decks
 
@@ -1589,6 +1596,8 @@ The two differ in who assigns them: `surrogate_for` names a package, and so requ
 A surrogate deck SHOULD NOT invent an `identifier` for a package that does not exist in order to have something for `surrogate_for` to name.
 
 A surrogate deck SHOULD also declare [`[deck].rights_status`](#84-rights-status), and MAY contain a `buy` [link](#411-links) where available.
+
+A surrogate deck's [`content_rating`](#415-content-rating) describes the artwork the surrogates stand in for, which is what a reader who follows its `buy` link will see.
 
 Because [`[deck].license`](#41-deck) covers the card assets in the package ([§8](#8-licensing-and-attribution)), a surrogate deck covers the surrogates rather than the artwork. A surrogate deck SHOULD declare `license`.
 
@@ -1708,9 +1717,9 @@ classic = "A blue and white geometric pattern featuring roses and lilies."
 
 A name file groups strings by kind rather than by card, so a translator works down a list of one kind of string at a time.
 
-Two facets are defined, `name` and `alt_text`. Together with the reserved [`[metadata]`](#721-name-file-metadata) they are the only top-level tables a name file has and a validator SHOULD report any other ([§10.4](#104-validation-rules)) rather than ignore it. An unrecognized facet is an error and not the silent ignoring of [§9](#9-extensibility), because it supplies no strings at all and a fully translated deck would present as an untranslated one.
+Two facets are defined, `name` and `alt_text`. Together with the reserved [`[metadata]`](#721-name-file-metadata) they are the only top-level tables a name file has and a validator SHOULD report any other ([§10.4](#104-validation-rules)) rather than ignore it. An unrecognized facet is an error and not the silent ignoring of [§9](#9-extensibility), because it supplies no strings at all and a fully translated deck would present as an untranslated one. That holds where the deck declares the version the reader implements, or an earlier one. A deck declaring a later minor version of the same major may carry a facet, or an entity kind below one, that the later version added ([§1.4](#14-versioning-and-compatibility)). An application MUST ignore such a table and resolve every other string as usual, and a validator reports it as a warning rather than an error ([§10.4](#104-validation-rules)).
 
-Below the facet, the entity kinds are closed:
+Below the facet, the entity kinds are closed within a [minor version](#14-versioning-and-compatibility):
 
 | Kind | Names | Its keys are |
 | --- | --- | --- |
@@ -2115,7 +2124,7 @@ A conforming application:
 - MUST ignore `[app]` subtables it does not own ([§9](#92-the-app-table)), and every table, key and value this specification does not define.
 - MUST NOT reject a deck for warnings ([§10.2](#102-errors-and-warnings)).
 
-An application need not implement card variants, ANSI art, SVG, surrogates or localization beyond the strings the manifest supplies. Where it does not, it uses the defaults those sections define. An application that does not implement surrogates ignores the `surrogate/` root as it ignores any kind it cannot render, and so treats a [surrogate deck](#69-surrogate-decks) as a deck whose cards have no assets, which [§6.7.6](#676-when-no-asset-is-found) already defines. A conforming validator implements the rules in [§10.4](#104-validation-rules).
+An application need not implement card variants, ANSI art, SVG, surrogates or localization beyond the strings the manifest supplies. Where it does not, it uses the defaults those sections define. An application that does not implement surrogates ignores the `surrogate/` root as it ignores any kind it cannot render, and so treats a [surrogate deck](#69-surrogate-decks) as a deck whose cards have no assets, which [§6.7.6](#676-when-no-asset-is-found) already defines. A conforming validator implements one version of this specification and grades a deck against the rules in [§10.4](#104-validation-rules) as that version states them.
 
 Neither an application nor a validator need accept a [container](#24-deck-containers). One that does not is unaffected by the container rules of [§10.4](#104-validation-rules) and remains conforming. Those rules are written as though a container were given, and a validator that sees only a directory reports none of them. Likewise, a rule stated over a library binds a validator only where it can see one.
 
@@ -2132,6 +2141,7 @@ Each rule is labeled **E** for error or **W** for warning.
 | **E** | `[deck].published_date` is a `published-date` ([§3.5](#35-grammar)) denoting a real calendar date ([§4.1.6](#416-published-date)). |
 | **E** | Every top-level table in a name file is a facet this specification defines, meaning `name` or `alt_text`, or is the reserved `[metadata]` table ([§7.2](#72-language-resolution)). |
 | **E** | Below the facet, every table names an [entity kind](#72-language-resolution) this specification defines, and every key corresponds to a card, suit, rank, card variant or card back design the deck defines or to a [group family member](#722-group-names), or is `name_template` under `[name.card.minor_arcana]` or one of its suit subtables, or appears in the reserved `[metadata]` table or its `alt_text` subtable. |
+| **W** | In place of the two rules above: where the deck's `[deck].schema_version` names the same major version as the one the validator implements ([§10.3](#103-conforming-applications-and-validators)) and a later minor, both compared as decimal integers, a top-level table in a name file that is not a facet this specification defines, or a table below a facet that names no entity kind it defines. The validator names the table and says the deck declares a later version than it implements. An application ignores the table ([§7.2](#72-language-resolution)). |
 | **E** | Every `name_template`, at any of the four sites [§7.3.1](#731-minor-arcana-name-composition) defines, is a string containing no placeholder other than `{rank}` and `{suit}`. |
 | **E** | Every name file's stem is a well-formed BCP 47 language tag and no two differ only in case. |
 | **W** | `[deck].default_language` names no name file the deck ships. The nomination selects among the deck's own files and resolution falls through to the manifest either way, so a deck missing the file it prefers is still complete ([§7.2](#72-language-resolution)). |
@@ -2152,8 +2162,8 @@ Each rule is labeled **E** for error or **W** for warning.
 | **E** | Every `[card_backs.designs]` table key is a well-formed [custom name](#32-custom-names), and every `image` path declared under it exists. A discovered stem is not covered by this rule. The warning below reports it ([§6.5](#65-card-back-images)). |
 | **W** | Where the deck has more than one card back design and neither `[card_backs].default` nor a design keyed `default` is present, the default rests on collation order ([§4.2](#42-card_backs)). Resolution is well defined, but the packager probably did not choose it. |
 | **W** | A file in a card back directory that discovery ignores, meaning a stem containing a `.`, a stem that is not a custom name, or an extension outside the chain with no `image` path pointing at it. Such a file is usually an intended back that will never be shown. |
-| **W** | A card back design supplied in no [baseline format](#674-the-extension-chain). An application that cannot decode it substitutes its own back and the design is never seen ([§6.5](#65-card-back-images)). |
-| **W** | A card whose every raster asset, across all image roots, is in no [baseline format](#674-the-extension-chain). |
+| **W** | A card back design that has an image and is supplied in no [baseline format](#674-the-extension-chain). An application that cannot decode it substitutes its own back and the design is never seen ([§6.5](#65-card-back-images)). A design whose only assets are surrogates is not reported. |
+| **W** | A card that has at least one raster asset, where every one of them, across all image roots, is in no [baseline format](#674-the-extension-chain). A card with no raster asset is not reported. |
 | **E** | Every custom name matches the `custom-name` grammar of [§3.5](#35-grammar) and is not a name reserved by [§3.2](#32-custom-names), excepting a canonical suit used as a `[suits]` table key. |
 | **E** | `[deck].identifier`, where present, is a well-formed qualified identifier without a fragment ([§3.4](#34-deck-identity)). |
 | **E** | Every `[app]` subtable key is a well-formed realm, in particular one with two labels or more ([§9](#92-the-app-table)). The contents of such a subtable are the owning application's to define and are not validated. |
@@ -2224,8 +2234,10 @@ Each rule is labeled **E** for error or **W** for warning.
 | **W** | A value under an `iptc-dst` key that is not a term name of the IPTC Digital Source Type vocabulary ([§4.1.7](#417-artwork-origin)). The vocabulary is not this specification's to close, so an unrecognized term is ignored rather than rejected and a misspelled term passes quietly. |
 | **W** | An `origin` system outside the registry of [§4.1.7](#417-artwork-origin) that is not prefixed (as above). |
 | **E** | Every file in the `surrogate/` root is well-formed TOML 1.0.0 and contains no key this specification does not define for a [surrogate file](#681-the-surrogate-file). |
-| **E** | Every entry of a `palette` is an sRGB hex triplet matching `#` followed by six lower-case hexadecimal digits, every entry of `palette_snapped` is a CSS Color 4 named color. |
-| **W** | A `palette_snapped` whose length differs from that of the `palette` beside it. The two are meant to be the same colors in the same order ([§6.8.1](#681-the-surrogate-file)). |
+| **E** | Every entry of a `palette` is an sRGB hex triplet matching `#` followed by six lower-case hexadecimal digits. |
+| **E** | Every entry of a `palette_weights` is a finite number greater than 0 and at most 1. |
+| **E** | A non-empty `palette_weights` has the same length as the `palette` beside it. The weights are positional, so a mismatch leaves every one of them unattributable ([§6.8.1](#681-the-surrogate-file)). |
+| **W** | A `palette_weights` whose entries sum to more than 1.01. The weights are shares of one artwork, and the allowance covers rounding ([§6.8.1](#681-the-surrogate-file)). |
 | **W** | A surrogate deck that declares neither a [`surrogate_for`](#4122-surrogate_for) relation nor any [`[deck.product_ids]`](#414-product-identifiers) entry. Nothing can then connect it to the deck it describes, and an application holding both cannot merge them ([§6.9](#69-surrogate-decks)). |
 | **W** | A surrogate deck with no `buy` link and no `[deck].rights_status`. It describes artwork the reader cannot see, without saying why or where to get it ([§6.9](#69-surrogate-decks)). |
 | **E** | In a [container](#24-deck-containers), the archive holds `deck.toml` at its root rather than inside a wrapping directory, and no entry name is absolute, names a drive, or contains a `..`, `.` or empty segment ([§2.4](#24-deck-containers)). |
@@ -2540,9 +2552,9 @@ With a surrogate for The Fool:
 
 ```toml
 # surrogate/major_arcana/00.toml
-# generated by libarcana 0.4.2
+# generated by <tool> <version>
 palette = ["#e8d5a3", "#2b4a6f", "#8c3b2e"]
-palette_snapped = ["wheat", "darkslateblue", "sienna"]
+palette_weights = [0.52, 0.30, 0.18]
 thumbhash = "LEHV6nWB2yk8pyo0adR*.7kCMdnj"
 ```
 
