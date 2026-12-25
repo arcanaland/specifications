@@ -6,7 +6,7 @@ Open standards for digital tarot decks and esoterica.
 
 | Specification | Version | Status | Implementations |
 | --- | --- | --- | --- |
-| [Tarot Deck](./DECK.md) | 2.0 | Release Candidate 1 | [Tarot Canvas](https://github.com/arcanaland/tarot-canvas) (full), [libarcana](https://github.com/arcanaland/libarcana) (full) |
+| [Tarot Deck](./DECK.md) | 2.0 | Release Candidate 2 | [Tarot Canvas](https://github.com/arcanaland/tarot-canvas) (full), [libarcana](https://github.com/arcanaland/libarcana) (full) |
 | [Esoterica](./ESOTERICA.md) | 1.0 | Draft | [Tarot Canvas](https://github.com/arcanaland/tarot-canvas) (partial) |
 | [Tarot Spread](https://github.com/arcanaland/specifications/blob/spread/SPREAD.md) | 1.0 | Draft | [Tarot Canvas](https://github.com/arcanaland/tarot-canvas) (in progress) |
 
@@ -39,6 +39,7 @@ Released versions are tagged in this repo.
 
 | Tag | Specification | Released | PDF |
 | --- | --- | --- | --- |
+| [`deck/v2.0-rc.2`](https://github.com/arcanaland/specifications/releases/tag/deck%2Fv2.0-rc.2) | Tarot Deck 2.0 (Release Candidate 2) | 2026-12-25 | [PDF](https://github.com/arcanaland/specifications/releases/download/deck%2Fv2.0-rc.2/deck-v2.0-rc.2.pdf) |
 | [`deck/v2.0-rc.1`](https://github.com/arcanaland/specifications/releases/tag/deck%2Fv2.0-rc.1) | Tarot Deck 2.0 (Release Candidate 1) | 2026-10-25 | [PDF](https://github.com/arcanaland/specifications/releases/download/deck%2Fv2.0-rc.1/deck-v2.0-rc.1.pdf) |
 | [`deck/v1.0`](https://github.com/arcanaland/specifications/releases/tag/deck%2Fv1.0) | Tarot Deck 1.0 | 2025-04-30 | |
 
