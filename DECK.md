@@ -3,7 +3,7 @@
 **Author**
 - Adam Fidel <adam@arcana.land>
 
-**Publication Date**: 2026-10-25, **Version**: 2.0 (RC 2)
+**Publication Date**: 2026-12-25, **Version**: 2.0 (RC 2)
 
 ## Table of Contents
 
@@ -1841,7 +1841,7 @@ Because a deck MAY rename its suits and ranks, most decks need not write out all
 name_template = "{rank} of {suit}"
 ```
 
-`{rank}` and `{suit}` are replaced by the rank and suit names resolved above. No other placeholders are defined, and an application MUST leave any other braced text in the template alone.
+`{rank}` and `{suit}` are replaced by the card's rank and suit names, taken from the layer that supplied the template as described below. No other placeholders are defined, and an application MUST leave any other braced text in the template alone.
 
 A template is a display string like any other and resolves in steps, the most specific first:
 
@@ -1868,7 +1868,9 @@ A template and the names it composes MUST come from one layer and one language:
 
 - A template from a name file (steps 1 and 2) composes with `{rank}` and `{suit}` from that same file.
 - A template from the manifest (steps 3 and 4) composes with the manifest's [`[suits]`](#44-suits) and [`[ranks]`](#45-ranks) names, which are the deck's own words in the artwork's language.
-- The built-in default composes with whichever layer supplied the names, being the fallback for a deck that has stated no grammar anywhere.
+- The built-in default composes with the rank and suit names resolved above, whichever layer supplied them, being the fallback for a deck that has stated no grammar anywhere.
+
+A template from steps 1 to 4 applies to a card only where its own layer supplies a name for every placeholder it uses. Where it does not, an application MUST skip that template and try the next one. Where every template declared for a card is skipped, the built-in default does not apply either: the application composes the name from its own strings for both the rank and the suit, joined by its own grammar and localized to the language it is displaying. A custom key contributes its [title-cased key](#13-terminology).
 
 A deck whose own words are not English SHOULD declare [`[minor_arcana].name_template`](#46-minor_arcana), since the built-in default is English and would otherwise set English grammar over them.
 
@@ -2143,6 +2145,7 @@ Each rule is labeled **E** for error or **W** for warning.
 | **E** | Below the facet, every table names an [entity kind](#72-language-resolution) this specification defines, and every key corresponds to a card, suit, rank, card variant or card back design the deck defines or to a [group family member](#722-group-names), or is `name_template` under `[name.card.minor_arcana]` or one of its suit subtables, or appears in the reserved `[metadata]` table or its `alt_text` subtable. |
 | **W** | In place of the two rules above: where the deck's `[deck].schema_version` names the same major version as the one the validator implements ([§10.3](#103-conforming-applications-and-validators)) and a later minor, both compared as decimal integers, a top-level table in a name file that is not a facet this specification defines, or a table below a facet that names no entity kind it defines. The validator names the table and says the deck declares a later version than it implements. An application ignores the table ([§7.2](#72-language-resolution)). |
 | **E** | Every `name_template`, at any of the four sites [§7.3.1](#731-minor-arcana-name-composition) defines, is a string containing no placeholder other than `{rank}` and `{suit}`. |
+| **W** | A minor arcanum with no explicit name, where a `name_template` is declared for it and every one declared is skipped because its own layer does not name the card's rank or suit ([§7.3.1](#731-minor-arcana-name-composition)). |
 | **E** | Every name file's stem is a well-formed BCP 47 language tag and no two differ only in case. |
 | **W** | `[deck].default_language` names no name file the deck ships. The nomination selects among the deck's own files and resolution falls through to the manifest either way, so a deck missing the file it prefers is still complete ([§7.2](#72-language-resolution)). |
 | **E** | A name file has no top-level `[inscription]` table. Inscriptions are declared as [`[cards].inscription`](#432-inscriptions), which a validator reporting this SHOULD name. |
@@ -2414,11 +2417,24 @@ name_template = "{rank} of {suit}"
 [name.suit]
 wands = "torches"
 cups = "cups"
+swords = "swords"
+pentacles = "pentacles"
 
 [name.rank]
 ace = "ace"
+two = "two"
+three = "three"
+four = "four"
+five = "five"
+six = "six"
+seven = "seven"
+eight = "eight"
+nine = "nine"
+ten = "ten"
 page = "princess"
 knight = "prince"
+queen = "queen"
+king = "king"
 
 [name.card.minor_arcana.pentacles]
 ace = "one of pentacles"
