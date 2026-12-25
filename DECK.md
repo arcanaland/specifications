@@ -1872,8 +1872,6 @@ A template and the names it composes MUST come from one layer and one language:
 
 A template from steps 1 to 4 applies to a card only where its own layer supplies a name for every placeholder it uses. Where it does not, an application MUST skip that template and try the next one. Where every template declared for a card is skipped, the built-in default does not apply either: the application composes the name from its own strings for both the rank and the suit, joined by its own grammar and localized to the language it is displaying. A custom key contributes its [title-cased key](#13-terminology).
 
-In the example above, the manifest names no rank `two`, so `minor_arcana.wands.two` is presented as *Two of Wands* by an application displaying English, and not as *Two de Baton*. A deck that wants another name for such a card gives it one explicitly or names the rank in the same layer as the template.
-
 A deck whose own words are not English SHOULD declare [`[minor_arcana].name_template`](#46-minor_arcana), since the built-in default is English and would otherwise set English grammar over them.
 
 The template performs substitution only, and a per-suit template reaches a join that varies with the suit and nothing further. Where a language inflects, declines or pluralizes a rank or suit name inside the composed phrase, no template can produce it from the names as declared, and a deck SHOULD write the affected names out explicitly instead.
