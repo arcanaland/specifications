@@ -16,7 +16,7 @@ The [Tarot Deck Specification](./DECK.md) describes canonical card identifiers, 
 
 ### Esoterica
 
-The [Esoterica Specification](./ESOTERICA.md) describes meanings, correspondences and other interpretive material for the cards. Esoterica packs are built at [arcanaland/esoterica](https://github.com/arcanaland/esoterica) and can be read in Tarot Canvas.
+The [Esoterica Specification](./ESOTERICA.md) describes meanings, correspondences and other interpretive material for the cards. Commentaries are built at [arcanaland/esoterica](https://github.com/arcanaland/esoterica) and can be read in Tarot Canvas.
 
 ### Tarot Spreads
 

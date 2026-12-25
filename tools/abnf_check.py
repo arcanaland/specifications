@@ -230,20 +230,25 @@ ESOTERICA_CASES = [
     ("defined-slot", "labels", REJECT),
     ("defined-slot", "artworks", REJECT),
 
-    # ---- entry keys ----------------------------------------------------
-    ("entry-key", "text", ACCEPT),
-    ("entry-key", "advice.work", ACCEPT),
-    ("entry-key", "advice.personal_growth", ACCEPT),
-    ("entry-key", "x_upright", ACCEPT),
-    ("entry-key", "advice..work", REJECT),
-    ("entry-key", "advice.", REJECT),
-    ("entry-key", ".work", REJECT),
-    ("entry-key", "Advice", REJECT),
-    ("entry-key", "advice.1st", REJECT),
-    ("entry-key", "light-side", REJECT),
+    # ---- passage keys ---------------------------------------------------
+    ("passage-key", "text", ACCEPT),
+    ("passage-key", "advice.work", ACCEPT),
+    ("passage-key", "advice.personal_growth", ACCEPT),
+    ("passage-key", "x_upright", ACCEPT),
+    ("passage-key", "advice..work", REJECT),
+    ("passage-key", "advice.", REJECT),
+    ("passage-key", ".work", REJECT),
+    ("passage-key", "Advice", REJECT),
+    ("passage-key", "advice.1st", REJECT),
+    ("passage-key", "light-side", REJECT),
 
     # Appendix B reserves the prefix beneath `passages`
-    ("entry-key", "symbols.the_jester", LOOSE),
+    ("passage-key", "symbols.the_jester", LOOSE),
+
+    # ---- correspondence keys ---------------------------------------------
+    ("correspondence-key", "hebrew_letter", ACCEPT),
+    ("correspondence-key", "x_tattva.color", ACCEPT),
+    ("correspondence-key", "decan.", REJECT),
 
     # ---- symbol keys ---------------------------------------------------
     ("symbol-key", "the_animal_familiar", ACCEPT),
